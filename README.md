@@ -4,13 +4,15 @@ Demostración de una plataforma de comercio electrónico con múltiples vendedor
 
 ## Estado del proyecto
 
-Fase 1 completada: alcance inicial de la demostración definido. El siguiente paso es el diseño de la experiencia en la fase 2. El repositorio contiene documentación preparatoria; todavía no contiene una aplicación ejecutable.
+Fases 1 y 2 definidas: alcance inicial, navegación y diseño de la demostración preparados para revisión. El repositorio contiene documentación y un prototipo visual independiente; todavía no contiene la aplicación Angular ni un backend. El siguiente paso es la arquitectura y preparación del entorno en la fase 3.
 
 El alcance incluye accesorios tecnológicos y de escritorio, tres tiendas ficticias, dieciocho productos, carrito con varias tiendas, pago QR simulado y envío o retiro de demostración. Estas funciones están definidas, no implementadas. No se realizarán cobros ni entregas reales.
 
 ## Documentación
 
 - [Alcance y requisitos de la fase 1](docs/fase-1-alcance.md): decisiones del usuario, decisiones de diseño, permisos, funcionalidades, reglas y exclusiones de la primera versión.
+- [Diseño de la fase 2](docs/fase-2-diseno.md): pantallas, rutas previstas, recorridos, sistema visual, estados y accesibilidad.
+- [Prototipo navegable](docs/diseno/prototipo.html): catálogo, compra y paneles con interacciones locales y datos ficticios.
 - [Estándares de desarrollo](docs/estandares-desarrollo.md): directrices del usuario para documentación y calidad del código.
 - [Instrucciones del repositorio](AGENTS.md): reglas aplicables al trabajo de desarrollo.
 
@@ -26,12 +28,17 @@ Trade-E/
 ├── README.md
 └── docs/
     ├── estandares-desarrollo.md
-    └── fase-1-alcance.md
+    ├── fase-1-alcance.md
+    ├── fase-2-diseno.md
+    └── diseno/
+        └── prototipo.html
 ```
 
 ## Instalación, configuración y ejecución
 
-Todavía no se han definido dependencias, variables de entorno ni comandos de instalación o ejecución. Estas instrucciones se incorporarán al preparar la aplicación en la fase 3.
+Para revisar el diseño, abrir docs/diseno/prototipo.html directamente en un navegador. No requiere paquetes, servidor ni variables de entorno. Los cambios se pierden al recargar. El selector de perfil pertenece al prototipo y no representa autenticación ni cambio de roles real.
+
+Todavía no se han definido dependencias, variables de entorno ni comandos de instalación o ejecución de Angular o del backend. Estas instrucciones se incorporarán al preparar la aplicación en la fase 3.
 
 ## Flujo funcional definido
 
@@ -41,7 +48,9 @@ Los vendedores administrarán sus propias publicaciones, existencias y subpedido
 
 ## Verificación
 
-En esta etapa se revisan la coherencia de los requisitos, el origen de las decisiones y los enlaces locales de la documentación. No existen todavía comandos de compilación, pruebas o análisis estático de una aplicación.
+Se verificaron los enlaces documentales y la sintaxis JavaScript del prototipo, y se comprobaron sus cálculos y transiciones locales en un entorno de memoria. Se revisó visualmente el catálogo en Edge de escritorio. El [documento de diseño](docs/fase-2-diseno.md) detalla los resultados y los límites de estas comprobaciones.
+
+Las comprobaciones del prototipo no validan autenticación real, concurrencia ni persistencia. No existen todavía comandos de compilación, pruebas o análisis estático de la aplicación Angular.
 
 ## Convenciones de desarrollo
 

@@ -1,0 +1,460 @@
+<!doctype html>
+<!--
+  Propósito: explorar el diseño de Trade-E antes de su implementación Angular.
+  Responsabilidad: representar navegación y recorridos de los tres perfiles con datos ficticios.
+  Dependencias: ninguna; HTML, CSS y JavaScript nativos. Complementa docs/fase-2-diseno.md.
+  Consideración: el estado solo vive en memoria; no hay autenticación, reservas reales ni cobros.
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Trade-E · Prototipo de diseño</title>
+  <style>
+    /* El contenedor externo facilita revisar el documento independiente en un navegador. */
+    html { color-scheme:light dark; background:light-dark(#f5f7f4,#121d1a); }
+    body { margin:0 auto; padding:20px; max-width:1150px; }
+    @media(max-width:599px) { body { padding:8px; } }
+  </style>
+</head>
+<body>
+<div id="trade-e-design" lang="es" aria-label="Prototipo de Trade-E">
+  <div class="te-review">
+    <span>DISEÑO · FASE 2</span>
+    <label>Explorar como <select id="te-profile"><option value="buyer">Comprador</option><option value="seller">Vendedor</option><option value="admin">Administrador</option></select></label>
+    <label id="te-seller-switch" hidden>Tienda de prueba <select id="te-seller"><option value="s1">Andes Studio</option><option value="s2">Nexo Digital</option><option value="s3">Mesa Norte</option></select></label>
+  </div>
+  <div class="te-app">
+    <div class="te-demo">Demostración en Bolivia · Precios en Bs · Sin cobros ni entregas reales</div>
+    <header class="te-header">
+      <button class="te-brand cursor-interaction" type="button" data-go="catalog" aria-label="Trade-E, ir al catálogo"><span class="te-mark" aria-hidden="true">T</span>Trade<span>-E</span></button>
+      <nav id="te-nav" aria-label="Navegación principal"></nav>
+    </header>
+    <div id="te-notice" class="te-notice" role="status" aria-live="polite"></div>
+    <main id="te-view"></main>
+    <footer class="te-footer"><strong>Trade-E</strong><span>Muchas tiendas. Un espacio para descubrir.</span><span>Prototipo · Datos ficticios</span></footer>
+  </div>
+</div>
+<style>
+/* Sistema visual de producto, aislado del entorno y adaptable al tema activo. */
+#trade-e-design { color-scheme:light dark; --te-ink:light-dark(#142d34,#e7f2ee); --te-brand:light-dark(#17664f,#8bd6b4); --te-onbrand:light-dark(#ffffff,#10281f); --te-bg:light-dark(#f5f7f4,#121d1a); --te-surface:light-dark(#ffffff,#1b2a25); --te-soft:light-dark(#eaf0e9,#263c32); --te-line:light-dark(#dce4df,#3b5045); --te-muted:light-dark(#52665e,#b0c5bb); --te-error:light-dark(#a52a36,#ffb4bc); --te-illustration:light-dark(#bdd5c3,#416551); --te-radius:20px; color:var(--te-ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; width:100%; overflow-wrap:anywhere; }
+#trade-e-design * { box-sizing:border-box; }
+#trade-e-design [hidden] { display:none!important; }
+#trade-e-design button,#trade-e-design input,#trade-e-design select,#trade-e-design textarea { font:inherit; }
+#trade-e-design button { color:inherit; }
+#trade-e-design button:focus-visible,#trade-e-design input:focus-visible,#trade-e-design select:focus-visible,#trade-e-design textarea:focus-visible { outline:3px solid var(--te-brand); outline-offset:3px; }
+#trade-e-design button { min-height:44px; }
+#trade-e-design h1,#trade-e-design h2,#trade-e-design h3,#trade-e-design p { margin:0; }
+#trade-e-design h1 { font-size:clamp(27px,4.5vw,45px); line-height:1.13; letter-spacing:-.045em; font-weight:650; }
+#trade-e-design h2 { font-size:23px; line-height:1.25; letter-spacing:-.025em; }
+#trade-e-design h3 { font-size:17px; line-height:1.35; }
+#trade-e-design small { font-size:12px; }
+#trade-e-design .te-review { display:flex; align-items:center; flex-wrap:wrap; gap:12px 24px; padding:12px 100px 12px 0; font-size:12px; color:var(--te-muted); }
+#trade-e-design .te-review>span { letter-spacing:.13em; font-weight:650; }
+#trade-e-design .te-review label { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+#trade-e-design .te-review select { max-width:100%; border:1px solid var(--te-line); border-radius:9px; padding:8px; background:var(--te-surface); color:var(--te-ink); }
+#trade-e-design .te-app { border:1px solid var(--te-line); border-radius:var(--te-radius); background:var(--te-bg); overflow:clip; }
+#trade-e-design .te-demo { background:var(--te-soft); text-align:center; padding:9px 16px; font-size:11px; letter-spacing:.025em; color:var(--te-ink); }
+#trade-e-design .te-header { padding:20px 28px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; background:var(--te-surface); border-bottom:1px solid var(--te-line); }
+#trade-e-design .te-brand { border:0; background:transparent; display:flex; align-items:center; gap:0; font-size:25px; font-weight:750; letter-spacing:-1px; padding:0; }
+#trade-e-design .te-brand>span:last-child { color:var(--te-brand); }
+#trade-e-design .te-mark { width:34px; height:34px; border-radius:11px 3px 11px 3px; background:var(--te-brand); color:var(--te-onbrand); margin-right:10px; font-size:22px; }
+#trade-e-design nav { display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+#trade-e-design .te-link { padding:8px 12px; border:0; background:transparent; border-radius:10px; font-size:13px; }
+#trade-e-design .te-link[aria-current="page"] { background:var(--te-soft); font-weight:650; }
+#trade-e-design main { padding:28px; }
+#trade-e-design .te-notice:empty { display:none; }
+#trade-e-design .te-notice { padding:12px 28px; background:var(--te-soft); border-bottom:1px solid var(--te-line); }
+#trade-e-design .te-footer { padding:22px 28px; border-top:1px solid var(--te-line); display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; color:var(--te-muted); font-size:11px; background:var(--te-surface); }
+#trade-e-design .te-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+#trade-e-design .te-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+#trade-e-design .te-stack { display:grid; gap:18px; min-width:0; }
+#trade-e-design .te-gap { margin-top:24px; }
+#trade-e-design .te-muted { color:var(--te-muted); }
+#trade-e-design .te-eyebrow { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--te-brand); font-weight:700; margin-bottom:10px; }
+#trade-e-design .te-button { border:1px solid var(--te-line); border-radius:12px; padding:10px 16px; background:var(--te-surface); color:var(--te-ink); text-decoration:none; font-weight:550; font-size:13px; }
+#trade-e-design .te-button.te-primary { background:var(--te-brand); color:var(--te-onbrand); border-color:var(--te-brand); }
+#trade-e-design .te-button.te-danger { color:var(--te-error); }
+#trade-e-design .te-button:disabled { opacity:.5; cursor:not-allowed; }
+#trade-e-design .te-button.te-full { width:100%; }
+#trade-e-design .te-hero { background:var(--te-soft); border-radius:var(--te-radius); display:grid; grid-template-columns:1.2fr 1fr; gap:20px; padding:32px; align-items:center; margin-bottom:28px; }
+#trade-e-design .te-hero p { margin:16px 0 20px; max-width:360px; color:var(--te-muted); }
+#trade-e-design .te-scene { width:100%; max-height:230px; color:var(--te-brand); }
+#trade-e-design .te-catalog { display:grid; grid-template-columns:170px minmax(0,1fr); gap:24px; }
+#trade-e-design .te-filters { display:grid; align-content:start; gap:16px; }
+#trade-e-design label.te-field { display:grid; gap:6px; font-size:12px; font-weight:550; min-width:0; }
+#trade-e-design .te-field input,#trade-e-design .te-field select,#trade-e-design .te-field textarea { width:100%; min-width:0; min-height:44px; padding:10px 11px; border:1px solid var(--te-line); border-radius:10px; color:var(--te-ink); background:var(--te-surface); font-size:16px; font-weight:400; }
+#trade-e-design .te-field textarea { resize:vertical; min-height:85px; }
+#trade-e-design .te-field input[type="checkbox"] { width:20px; min-height:20px; }
+#trade-e-design .te-search { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px; margin:16px 0; }
+#trade-e-design .te-products { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+#trade-e-design .te-product { background:var(--te-surface); border:1px solid var(--te-line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+#trade-e-design .te-art { background:var(--te-soft); width:100%; border:0; padding:8px; display:grid; place-items:center; color:var(--te-brand); }
+#trade-e-design .te-art svg { width:100%; height:135px; }
+#trade-e-design .te-product-body { padding:15px; display:grid; gap:9px; flex:1; align-content:start; }
+#trade-e-design .te-product h3 { font-size:14px; min-height:38px; }
+#trade-e-design .te-product .te-button { margin-top:auto; }
+#trade-e-design .te-price { font-size:20px; font-weight:700; letter-spacing:-.025em; font-variant-numeric:tabular-nums; }
+#trade-e-design .te-chip { display:inline-flex; align-items:center; gap:6px; padding:5px 9px; background:var(--te-soft); border-radius:8px; font-size:11px; color:var(--te-ink); width:fit-content; }
+#trade-e-design .te-panel { padding:22px; background:var(--te-surface); border:1px solid var(--te-line); border-radius:var(--te-radius); min-width:0; }
+#trade-e-design .te-columns { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr); gap:22px; align-items:start; }
+#trade-e-design .te-detail { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:30px; align-items:center; }
+#trade-e-design .te-detail .te-art { border-radius:var(--te-radius); }
+#trade-e-design .te-detail svg { height:300px; }
+#trade-e-design .te-summary { display:grid; gap:14px; }
+#trade-e-design .te-total { border-top:1px solid var(--te-line); padding-top:14px; font-size:20px; font-weight:700; }
+#trade-e-design .te-item { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; padding:15px 0; border-bottom:1px solid var(--te-line); }
+#trade-e-design .te-item:last-child { border-bottom:0; }
+#trade-e-design .te-qty { display:flex; gap:4px; align-items:center; }
+#trade-e-design .te-qty button { min-width:36px; border:1px solid var(--te-line); background:var(--te-surface); border-radius:8px; }
+#trade-e-design .te-qty output { min-width:24px; text-align:center; }
+#trade-e-design .te-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+#trade-e-design .te-wide { grid-column:1/-1; }
+#trade-e-design .te-empty { padding:48px 20px; text-align:center; display:grid; justify-items:center; gap:16px; }
+#trade-e-design .te-auth { max-width:450px; margin:12px auto; }
+#trade-e-design .te-store-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+#trade-e-design .te-store-mark { width:48px; height:48px; background:var(--te-soft); display:grid; place-items:center; border-radius:14px; color:var(--te-brand); font-size:22px; font-weight:700; }
+#trade-e-design .te-progress { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+#trade-e-design .te-progress span { font-size:12px; padding:7px 10px; border-bottom:3px solid var(--te-line); }
+#trade-e-design .te-progress .te-done { border-color:var(--te-brand); font-weight:650; }
+#trade-e-design .te-qr { width:150px; height:150px; margin:8px auto; background:var(--te-soft); display:grid; place-items:center; border:3px dashed var(--te-brand); font-size:25px; font-weight:750; color:var(--te-brand); text-align:center; }
+#trade-e-design .te-banner { border-left:4px solid var(--te-brand); background:var(--te-soft); padding:14px; border-radius:0 10px 10px 0; }
+#trade-e-design .te-error { color:var(--te-error); }
+@media(max-width:959px) { #trade-e-design .te-products { grid-template-columns:repeat(2,minmax(0,1fr)); } #trade-e-design .te-catalog { grid-template-columns:145px minmax(0,1fr); gap:16px; } #trade-e-design .te-store-grid { grid-template-columns:1fr; } }
+@media(max-width:699px) { #trade-e-design .te-columns,#trade-e-design .te-detail { grid-template-columns:1fr; } #trade-e-design .te-hero { padding:24px; grid-template-columns:1fr; } #trade-e-design .te-scene { display:none; } #trade-e-design .te-catalog { grid-template-columns:1fr; } #trade-e-design .te-filters { grid-template-columns:1fr 1fr; } #trade-e-design .te-filters h3 { grid-column:1/-1; } }
+@media(max-width:599px) { #trade-e-design main,#trade-e-design .te-header { padding:18px; } #trade-e-design .te-products,#trade-e-design .te-form-grid { grid-template-columns:1fr; } #trade-e-design .te-hero { padding:22px; } #trade-e-design .te-review { padding-right:0; } #trade-e-design .te-panel { padding:16px; } #trade-e-design .te-item { grid-template-columns:1fr; } #trade-e-design .te-product h3 { min-height:0; } #trade-e-design .te-art svg { height:160px; } #trade-e-design .te-header nav { width:100%; } #trade-e-design .te-link { padding:8px; } }
+@media(prefers-reduced-motion:reduce) { #trade-e-design * { scroll-behavior:auto; } }
+</style>
+<script>
+/**
+ * Controlador local del prototipo. Representa pantallas y reglas de demostración
+ * sin sustituir la autenticación, los contratos ni las transacciones del backend.
+ */
+(() => {
+  const root = document.getElementById('trade-e-design');
+  const view = root.querySelector('#te-view');
+  const stores = [
+    { id:'s1', name:'Andes Studio', city:'La Paz', point:'Punto ficticio Andes · La Paz', active:true },
+    { id:'s2', name:'Nexo Digital', city:'Cochabamba', point:'Punto ficticio Nexo · Cochabamba', active:true },
+    { id:'s3', name:'Mesa Norte', city:'Santa Cruz de la Sierra', point:'Punto ficticio Mesa · Santa Cruz de la Sierra', active:true }
+  ];
+  const categories = ['Audio','Periféricos','Soportes','Organización'];
+  // Los importes se guardan en centavos para evitar errores de suma con decimales binarios.
+  const rows = [
+    ['Audífonos de estudio','Audio',18500],['Teclado compacto','Periféricos',21000],['Soporte de aluminio','Soportes',12500],['Organizador modular','Organización',6500],['Ratón inalámbrico','Periféricos',9500],['Altavoz de escritorio','Audio',14500],
+    ['Audífonos ligeros','Audio',15500],['Teclado esencial','Periféricos',17500],['Base para portátil','Soportes',11000],['Organizador de cables','Organización',3500],['Ratón ergonómico','Periféricos',13500],['Altavoz compacto','Audio',12000],
+    ['Audífonos de trabajo','Audio',16500],['Teclado de perfil bajo','Periféricos',22500],['Soporte plegable','Soportes',8500],['Bandeja de escritorio','Organización',7500],['Alfombrilla amplia','Organización',5500],['Soporte para auriculares','Soportes',6000]
+  ];
+  const products = rows.map((row,index) => ({ id:'p'+(index+1), name:row[0], category:row[1], price:row[2], store:stores[Math.floor(index/6)].id, stock:index===5?0:6+index%5, published:true, description:'Un accesorio para hacer más cómodo y funcional tu espacio de estudio o trabajo. Producto ficticio de la demostración Trade-E.' }));
+  const state = { profile:'buyer', seller:'s1', page:'catalog', selected:null, buyer:false, cart:{}, delivery:{}, orders:[], query:'', category:'', store:'', min:'', max:'', sort:'default', gridLimit:6 };
+  const FEE = 1500;
+  const paths = { ship:['Por preparar','En preparación','Enviado','Entregado'], pickup:['Por preparar','En preparación','Listo para retiro','Retirado'] };
+
+  /**
+   * Escapa datos antes de insertarlos como HTML, incluidos los introducidos en formularios.
+   * @param {unknown} value Dato a representar.
+   * @returns {string} Texto seguro.
+   */
+  function esc(value) { return String(value??'').replace(/[&<>"']/g, char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
+  /**
+   * Presenta centavos como bolivianos con dos decimales.
+   * @param {number} cents Importe entero.
+   * @returns {string} Importe visible.
+   */
+  function money(cents) { return 'Bs '+(cents/100).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  /**
+   * Obtiene la tienda asociada a una publicación o subpedido.
+   * @param {string} id Identificador local.
+   * @returns {object} Tienda de prueba.
+   */
+  function storeBy(id) { return stores.find(store=>store.id===id); }
+  /**
+   * Obtiene un producto del conjunto local.
+   * @param {string} id Identificador.
+   * @returns {object|undefined} Publicación encontrada.
+   */
+  function productBy(id) { return products.find(product=>product.id===id); }
+  /**
+   * Calcula reservas locales pendientes; no resuelve concurrencia de usuarios reales.
+   * @param {string} id Producto.
+   * @returns {number} Unidades reservadas.
+   */
+  function reserved(id) { return state.orders.filter(order=>order.payment==='pending').reduce((sum,order)=>sum+order.items.filter(item=>item.id===id).reduce((units,item)=>units+item.qty,0),0); }
+  /**
+   * Calcula unidades disponibles para la simulación.
+   * @param {object} product Publicación.
+   * @returns {number} Disponibilidad restante.
+   */
+  function available(product) { return product.stock-reserved(product.id); }
+  /**
+   * Publica información breve sin abrir diálogos ni interrumpir el teclado.
+   * @param {string} text Mensaje.
+   */
+  function notify(text) { root.querySelector('#te-notice').textContent=text; }
+  /**
+   * Construye una acción de navegación etiquetada.
+   * @param {string} page Pantalla.
+   * @param {string} label Texto.
+   * @param {string} [id] Recurso.
+   * @param {boolean} [primary=false] Si representa la acción principal.
+   * @returns {string} Botón.
+   */
+  function button(page,label,id='',primary=false) { return '<button type="button" class="te-button cursor-interaction '+(primary?'te-primary':'')+'" data-go="'+page+'" data-id="'+esc(id)+'">'+label+'</button>'; }
+  /**
+   * Dibuja una ilustración decorativa de categoría sin cargar imágenes externas.
+   * @param {string} category Categoría.
+   * @returns {string} SVG.
+   */
+  function art(category) {
+    const shapes = { Audio:'<path d="M65 112V88a45 45 0 0 1 90 0v24" fill="none" stroke="currentColor" stroke-width="13"/><rect x="48" y="92" width="30" height="49" rx="13"/><rect x="143" y="92" width="30" height="49" rx="13"/>', Periféricos:'<rect x="30" y="65" width="160" height="77" rx="12"/><path d="M45 84h132M45 101h132M59 119h103" stroke="currentColor" stroke-width="6" stroke-dasharray="10 5"/>', Soportes:'<path d="m55 133 103-78 18 14-68 65H55Z"/><path d="M55 137h128M112 103l33 32" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>', Organización:'<rect x="46" y="90" width="132" height="60" rx="12"/><path d="M67 90V51h25v39m20 0V67h25v23m18 0V42" fill="none" stroke="currentColor" stroke-width="8"/>' };
+    return '<svg viewBox="0 0 220 180" aria-hidden="true"><ellipse cx="110" cy="153" rx="80" ry="8" fill="currentColor" opacity=".08"/><g fill="var(--te-illustration)">'+shapes[category]+'</g></svg>';
+  }
+  /**
+   * Genera opciones de una selección nativa.
+   * @param {Array} options Pares valor/texto.
+   * @param {string} selected Valor actual.
+   * @returns {string} Opciones escapadas.
+   */
+  function options(options,selected) { return options.map(([value,label])=>'<option value="'+esc(value)+'" '+(value===selected?'selected':'')+'>'+esc(label)+'</option>').join(''); }
+  /**
+   * Lista publicaciones que satisfacen búsqueda y filtros locales.
+   * @returns {Array} Productos visibles.
+   */
+  function filtered() {
+    const normalize = text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const result=products.filter(product=>product.published&&storeBy(product.store).active&&normalize(product.name).includes(normalize(state.query))&&(!state.category||state.category===product.category)&&(!state.store||state.store===product.store)&&(state.min===''||product.price>=Number(state.min)*100)&&(state.max===''||product.price<=Number(state.max)*100));
+    // Se alternan tiendas en la selección inicial para representar el carácter compartido del catálogo.
+    if(state.sort!=='default') result.sort((a,b)=>state.sort==='asc'?a.price-b.price:b.price-a.price);
+    else result.sort((a,b)=>products.indexOf(a)%6-products.indexOf(b)%6);
+    return result;
+  }
+  /**
+   * Representa tarjetas del catálogo y sus acciones.
+   * @param {Array} list Productos.
+   * @param {number} [limit=0] Máximo inicial de tarjetas; cero muestra todos los resultados.
+   * @returns {string} Cuadrícula o estado vacío.
+   */
+  function productGrid(list,limit=0) {
+    if(!list.length) return '<div class="te-empty"><h3>No encontramos productos con estos filtros</h3><button type="button" class="te-button cursor-interaction" data-action="clear">Limpiar filtros</button></div>';
+    const visible = limit ? list.slice(0,limit) : list;
+    const cards = visible.map(product =>
+      '<article class="te-product">' +
+        '<button type="button" class="te-art cursor-interaction" data-go="product" data-id="'+product.id+'" aria-label="Ver '+esc(product.name)+'">'+art(product.category)+'</button>' +
+        '<div class="te-product-body">' +
+          '<small class="te-muted">'+esc(storeBy(product.store).name)+'</small>' +
+          '<h3>'+esc(product.name)+'</h3>' +
+          '<span class="te-price">'+money(product.price)+'</span>' +
+          '<small>'+(available(product)>0?'Disponible · '+available(product)+' unidades':'Agotado')+'</small>' +
+          '<button type="button" class="te-button cursor-interaction" data-add="'+product.id+'" '+(available(product)<=0?'disabled':'')+'>Agregar al carrito</button>' +
+        '</div>' +
+      '</article>'
+    ).join('');
+    const more = limit && list.length > limit
+      ? '<div class="te-row te-gap"><small class="te-muted">Mostrando '+visible.length+' de '+list.length+'</small><button type="button" class="te-button cursor-interaction" data-action="more">Mostrar más productos</button></div>'
+      : '';
+    return '<div class="te-products">'+cards+'</div>'+more;
+  }
+  /**
+   * Compone la entrada editorial, filtros y catálogo.
+   * @returns {string} Pantalla pública.
+   */
+  function catalog() {
+    const list=filtered();
+    return '<section class="te-hero"><div><div class="te-eyebrow">Tu espacio, a tu manera</div><h1>Pequeños cambios.<br>Grandes ideas.</h1><p>Descubre accesorios para estudiar, trabajar y crear, de distintas tiendas en un solo lugar.</p>'+button('stores','Conocer las tiendas')+'</div><svg class="te-scene" viewBox="0 0 330 240" aria-hidden="true"><rect x="50" y="24" width="216" height="142" rx="12" fill="var(--te-illustration)"/><rect x="63" y="37" width="190" height="115" rx="5" fill="var(--te-surface)"/><path d="M158 166v28m-37 2h76" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="m90 115 35-37 28 23 42-44 33 28" stroke="currentColor" stroke-width="6" fill="none"/><rect x="91" y="208" width="141" height="15" rx="6" fill="currentColor" opacity=".65"/><rect x="15" y="158" width="28" height="44" rx="4" fill="var(--te-illustration)"/><path d="M29 158v-34m0 13-16-13m16 3 15-19" stroke="currentColor" stroke-width="4"/><path d="M9 203h304" stroke="currentColor" stroke-width="3" opacity=".35"/></svg></section><div class="te-catalog"><aside class="te-filters" aria-label="Filtros de productos"><h3>Encuentra lo tuyo</h3><label class="te-field">Categoría<select data-filter="category">'+options([['','Todas'],...categories.map(name=>[name,name])],state.category)+'</select></label><label class="te-field">Tienda<select data-filter="store">'+options([['','Todas'],...stores.filter(store=>store.active).map(store=>[store.id,store.name])],state.store)+'</select></label><label class="te-field">Desde (Bs)<input data-filter="min" type="number" min="0" step="0.01" value="'+esc(state.min)+'"></label><label class="te-field">Hasta (Bs)<input data-filter="max" type="number" min="0" step="0.01" value="'+esc(state.max)+'"></label><button type="button" class="te-button cursor-interaction" data-action="clear">Limpiar filtros</button></aside><section><div class="te-row"><div><div class="te-eyebrow">Selección para tu día a día</div><h2>Explora el catálogo</h2></div><label class="te-field">Ordenar<select data-filter="sort">'+options([['default','Selección inicial'],['asc','Menor precio'],['desc','Mayor precio']],state.sort)+'</select></label></div><form class="te-search" data-form="search"><label class="te-field"><span class="te-muted">Buscar por nombre</span><input name="query" type="search" placeholder="Teclados, soportes, audífonos…" value="'+esc(state.query)+'"></label><button class="te-button te-primary cursor-interaction" type="submit">Buscar</button></form><p class="te-muted" style="margin-bottom:16px" role="status">'+list.length+' productos · Precios de demostración</p>'+productGrid(list,state.gridLimit)+'</section></div>';
+  }
+  /**
+   * Muestra detalle sin esconder la identidad del vendedor.
+   * @returns {string} Ficha de producto.
+   */
+  function productDetail() {
+    const product=productBy(state.selected);
+    if(!product||!product.published||!storeBy(product.store).active) return empty('Producto no disponible','La publicación no está disponible para nuevas compras.');
+    return '<div class="te-stack">'+button('catalog','← Volver al catálogo')+'<section class="te-detail"><div class="te-art">'+art(product.category)+'</div><div class="te-stack"><div class="te-eyebrow">'+esc(product.category)+'</div><h1>'+esc(product.name)+'</h1><p>'+esc(product.description)+'</p><span class="te-price">'+money(product.price)+'</span><span class="te-chip">'+available(product)+' unidades disponibles</span><p>Vendido por <strong>'+esc(storeBy(product.store).name)+'</strong></p><div class="te-actions"><button type="button" class="te-button te-primary cursor-interaction" data-add="'+product.id+'" '+(available(product)<=0?'disabled':'')+'>Agregar al carrito</button>'+button('store','Visitar tienda',product.store)+'</div><small class="te-muted">Envío de prueba: Bs 15 por tienda · Retiro gratuito</small></div></section></div>';
+  }
+  /**
+   * Agrupa el carrito por propietario para entregas independientes.
+   * @returns {Array} Grupos por tienda.
+   */
+  function cartGroups() { return stores.map(store=>({store,items:Object.entries(state.cart).filter(([id,qty])=>qty>0&&productBy(id)?.store===store.id).map(([id,qty])=>({...productBy(id),qty}))})).filter(group=>group.items.length); }
+  /**
+   * Calcula subtotal local sin considerarlo una validación de servidor.
+   * @returns {number} Centavos.
+   */
+  function subtotal() { return cartGroups().flatMap(group=>group.items).reduce((sum,item)=>sum+item.price*item.qty,0); }
+  /**
+   * Genera un resumen explicando cada cargo de entrega.
+   * @param {boolean} delivery Si las entregas ya están elegidas.
+   * @returns {string} Desglose.
+   */
+  function summary(delivery=false) {
+    const groups=cartGroups(); const fees=delivery?groups.reduce((sum,group)=>sum+(state.delivery[group.store.id]?.method==='pickup'?0:FEE),0):0;
+    return '<div class="te-summary"><h3>Resumen de compra</h3><div class="te-row"><span>Productos</span><strong>'+money(subtotal())+'</strong></div>'+(delivery?groups.map(group=>'<div class="te-row"><small>'+esc(group.store.name)+' · '+(state.delivery[group.store.id]?.method==='pickup'?'Retiro':'Envío')+'</small><span>'+money(state.delivery[group.store.id]?.method==='pickup'?0:FEE)+'</span></div>').join(''):'<small class="te-muted">Elegirás envío o retiro por tienda en el siguiente paso.</small>')+'<div class="te-row te-total"><span>'+(delivery?'Total':'Subtotal')+'</span><span>'+money(subtotal()+fees)+'</span></div><small class="te-muted">Compra de demostración · Sin cobros reales</small></div>';
+  }
+  /**
+   * Presenta un estado vacío con regreso al catálogo.
+   * @param {string} title Título.
+   * @param {string} detail Explicación.
+   * @returns {string} Estado vacío.
+   */
+  function empty(title,detail) { return '<section class="te-empty"><div class="te-eyebrow">Trade-E</div><h2>'+title+'</h2><p class="te-muted">'+detail+'</p>'+button('catalog','Explorar catálogo','',true)+'</section>'; }
+  /**
+   * Representa cantidades, eliminación y separación comercial del carrito.
+   * @returns {string} Pantalla de carrito.
+   */
+  function cart() {
+    const groups=cartGroups(); if(!groups.length) return empty('Tu próximo descubrimiento te espera','Todavía no agregaste productos al carrito.');
+    return '<div class="te-stack"><div><div class="te-eyebrow">Una compra, varias tiendas</div><h1>Tu carrito</h1></div><div class="te-columns"><div class="te-stack">'+groups.map(group=>'<section class="te-panel"><div class="te-row"><h3>'+esc(group.store.name)+'</h3><small class="te-muted">'+esc(group.store.city)+'</small></div>'+group.items.map(item=>'<div class="te-item"><div><strong>'+esc(item.name)+'</strong><p class="te-muted">'+money(item.price)+' por unidad</p><button type="button" class="te-link cursor-interaction" data-remove="'+item.id+'">Eliminar</button></div><div class="te-stack"><strong>'+money(item.price*item.qty)+'</strong><div class="te-qty"><button type="button" class="cursor-interaction" data-qty="'+item.id+'" data-step="-1" aria-label="Disminuir '+esc(item.name)+'">−</button><output>'+item.qty+'</output><button type="button" class="cursor-interaction" data-qty="'+item.id+'" data-step="1" aria-label="Aumentar '+esc(item.name)+'">+</button></div></div></div>').join('')+'</section>').join('')+'</div><aside class="te-panel te-stack">'+summary()+'<button type="button" class="te-button te-primary cursor-interaction" data-go="'+(state.buyer?'delivery':'login')+'">Continuar compra</button>'+button('catalog','Seguir explorando')+'</aside></div></div>';
+  }
+  /**
+   * Dibuja acceso o registro; las credenciales nunca se guardan ni se envían.
+   * @returns {string} Formulario ilustrativo.
+   */
+  function auth() { const signup=state.page==='register'; return '<section class="te-panel te-auth te-stack"><div class="te-eyebrow">Tu espacio en Trade-E</div><h1>'+(signup?'Crea tu cuenta':'Bienvenido de nuevo')+'</h1><p class="te-muted">Acceso ficticio para explorar el diseño. Usa datos de prueba.</p><form class="te-stack" data-form="auth">'+(signup?'<label class="te-field">Nombre<input name="name" autocomplete="off" required placeholder="Comprador de prueba"></label>':'')+'<label class="te-field">Correo electrónico<input name="email" type="email" autocomplete="off" required placeholder="comprador@example.test"></label><label class="te-field">Contraseña de prueba<input name="password" type="password" autocomplete="off" required></label><button class="te-button te-primary cursor-interaction" type="submit">'+(signup?'Crear cuenta de prueba':'Acceder a la demostración')+'</button></form>'+button(signup?'login':'register',signup?'Ya tengo cuenta':'Crear cuenta de comprador')+'</section>'; }
+  /**
+   * Representa el formulario de entrega independiente por tienda.
+   * @returns {string} Paso de entrega.
+   */
+  function delivery() {
+    if(!cartGroups().length) return cart();
+    return '<div class="te-stack"><div class="te-eyebrow">01 Entrega · 02 Resumen · 03 Pago</div><h1>¿Cómo lo recibirás?</h1><form data-form="delivery" class="te-columns"><div class="te-stack">'+cartGroups().map(group=>{const id=group.store.id; const saved=state.delivery[id]||{method:'ship'}; return '<section class="te-panel te-stack"><h3>'+esc(group.store.name)+'</h3><label class="te-field">Modalidad<select name="'+id+'-method" data-method="'+id+'">'+options([['ship','Envío de prueba · Bs 15,00'],['pickup','Retiro en tienda · Gratis']],saved.method)+'</select></label>'+(saved.method==='pickup'?'<p class="te-banner">'+esc(group.store.point)+'</p>':'')+'<div class="te-form-grid"><label class="te-field te-wide">Nombre de contacto<input name="'+id+'-name" value="'+esc(saved.name)+'" required placeholder="Nombre ficticio"></label>'+(saved.method!=='pickup'?'<label class="te-field">Teléfono de prueba<input name="'+id+'-phone" type="tel" value="'+esc(saved.phone)+'" required placeholder="Dato ficticio"></label><label class="te-field">Ciudad<select name="'+id+'-city">'+options(['La Paz','Cochabamba','Santa Cruz de la Sierra'].map(city=>[city,city]),saved.city||'La Paz')+'</select></label><label class="te-field te-wide">Dirección de prueba<input name="'+id+'-address" value="'+esc(saved.address)+'" required placeholder="Dirección ficticia, sin entrega real"></label>':'')+'</div></section>';}).join('')+'</div><aside class="te-panel te-stack">'+summary(true)+'<button class="te-button te-primary cursor-interaction" type="submit">Revisar pedido</button>'+button('cart','Volver al carrito')+'</aside></form></div>';
+  }
+  /**
+   * Extrae solo datos de entrega; evita conservar credenciales de los formularios de acceso.
+   * @param {HTMLFormElement} form Formulario de entrega.
+   */
+  function captureDelivery(form) { const data=new FormData(form); for(const group of cartGroups()) { const id=group.store.id; state.delivery[id]={method:data.get(id+'-method')||'ship',name:data.get(id+'-name')||'',phone:data.get(id+'-phone')||'',city:data.get(id+'-city')||'La Paz',address:data.get(id+'-address')||''}; } }
+  /**
+   * Ofrece la última revisión antes de crear un pedido local.
+   * @returns {string} Paso de resumen.
+   */
+  function review() { return '<div class="te-stack"><div class="te-eyebrow">01 Entrega · 02 Resumen · 03 Pago</div><h1>Todo listo para revisar</h1><div class="te-columns"><div class="te-stack">'+cartGroups().map(group=>{const data=state.delivery[group.store.id]; return '<section class="te-panel te-stack"><h3>'+esc(group.store.name)+'</h3>'+group.items.map(item=>'<div class="te-row"><span>'+item.qty+' × '+esc(item.name)+'</span><strong>'+money(item.qty*item.price)+'</strong></div>').join('')+'<p class="te-muted">'+esc(data.name)+' · '+(data.method==='pickup'?esc(group.store.point):esc(data.city)+' · '+esc(data.address))+'</p></section>';}).join('')+'</div><aside class="te-panel te-stack">'+summary(true)+'<button type="button" class="te-button te-primary cursor-interaction" data-action="create-order">Crear pedido de prueba</button>'+button('delivery','Editar entrega')+'</aside></div></div>'; }
+  /**
+   * Construye un pedido de prueba solo después de validar todo el carrito. Los snapshots evitan modificar compras pasadas al editar productos.
+   */
+  function createOrder() {
+    const items=cartGroups().flatMap(group=>group.items);
+    if(!items.length) return;
+    if(items.some(item=>!item.published||!storeBy(item.store).active||item.qty>available(productBy(item.id)))) { notify('Cambió la disponibilidad de algún producto. Revisa el carrito antes de confirmar.'); state.page='cart'; render(); return; }
+    const groups=cartGroups().map(group=>({store:group.store.id,delivery:{...state.delivery[group.store.id]},stage:0,fee:state.delivery[group.store.id].method==='pickup'?0:FEE}));
+    const order={id:'TE-'+String(1001+state.orders.length),items:items.map(item=>({...item})),groups,payment:'pending',total:subtotal()+groups.reduce((sum,group)=>sum+group.fee,0)};
+    state.orders.unshift(order); state.cart={}; state.delivery={}; navigate('payment',order.id);
+  }
+  /**
+   * Calcula la etiqueta general a partir del pago y de las entregas individuales.
+   * @param {object} order Pedido.
+   * @returns {string} Estado visible.
+   */
+  function status(order) { if(order.payment==='pending') return 'Pendiente de pago'; if(order.payment!=='approved') return 'Cancelado'; if(order.groups.every(group=>group.stage===3)) return 'Completado'; if(order.groups.some(group=>group.stage===3)) return 'Entrega parcial'; return order.groups.some(group=>group.stage>0)?'En curso':'Preparación pendiente'; }
+  /**
+   * Aplica una única transición terminal al pago local y consume existencias solo al aprobar.
+   * @param {string} result Resultado solicitado.
+   */
+  function resolvePayment(result) { const order=state.orders.find(order=>order.id===state.selected); if(!order||order.payment!=='pending') return; if(result==='approved') for(const item of order.items) productBy(item.id).stock-=item.qty; order.payment=result; navigate('order',order.id); notify(result==='approved'?'Pago de prueba aprobado. Cada tienda puede preparar su parte.':'Pedido cancelado. Las unidades de prueba volvieron a estar disponibles.'); }
+  /**
+   * Muestra la simulación de pago claramente separada de una operación bancaria.
+   * @returns {string} Paso de pago.
+   */
+  function payment() { const order=state.orders.find(order=>order.id===state.selected); if(!order) return empty('Pedido no encontrado','Selecciona una compra de la demostración.'); if(order.payment!=='pending') return orderDetail(order); return '<section class="te-panel te-auth te-stack"><div class="te-eyebrow">03 Pago de demostración</div><h1>Un pago para tu compra</h1><p>Pedido '+order.id+' · '+order.groups.length+' tienda(s)</p><div class="te-qr" aria-label="Representación ilustrativa, no es un código de pago">QR<br>DEMO</div><p class="te-price" style="text-align:center">'+money(order.total)+'</p><p class="te-banner">Pago simulado: no se realiza ningún cobro.</p><button type="button" class="te-button te-primary cursor-interaction" data-payment="approved">Simular aprobación</button><div class="te-actions"><button type="button" class="te-button cursor-interaction" data-payment="rejected">Simular rechazo</button><button type="button" class="te-button te-danger cursor-interaction" data-payment="cancelled">Cancelar pedido</button></div></section>'; }
+  /**
+   * Presenta un pedido general o únicamente el subpedido de la tienda activa.
+   * @param {object} order Pedido.
+   * @param {boolean} seller Vista limitada de vendedor.
+   * @returns {string} Seguimiento.
+   */
+  function orderDetail(order,seller=false) {
+    const groups=seller?order.groups.filter(group=>group.store===state.seller):order.groups;
+    const paymentLabel={pending:'Pendiente',approved:'Aprobado',rejected:'Rechazado',cancelled:'Cancelado'}[order.payment];
+    return '<div class="te-stack"><div class="te-row"><div><div class="te-eyebrow">'+(seller?'Tu parte de la compra':'Seguimiento de compra')+'</div><h1>'+order.id+'</h1></div><span class="te-chip">'+(seller?'Pago '+paymentLabel:status(order))+'</span></div>'+(!seller?'<p>Pago: <strong>'+paymentLabel+'</strong> · Total: <strong>'+money(order.total)+'</strong></p>':'')+groups.map(group=>'<section class="te-panel te-stack"><div class="te-row"><h3>'+esc(storeBy(group.store).name)+'</h3><span class="te-chip">'+(group.delivery.method==='pickup'?'Retiro en tienda':'Envío de prueba')+'</span></div>'+order.items.filter(item=>item.store===group.store).map(item=>'<div class="te-row"><span>'+item.qty+' × '+esc(item.name)+'</span><strong>'+money(item.price*item.qty)+'</strong></div>').join('')+'<div class="te-row"><span>Entrega</span><span>'+money(group.fee)+'</span></div><p class="te-muted">'+esc(group.delivery.name)+' · '+(group.delivery.method==='pickup'?esc(storeBy(group.store).point):esc(group.delivery.city)+' · '+esc(group.delivery.address)+(seller?' · Teléfono: '+esc(group.delivery.phone):''))+'</p>'+(order.payment==='approved'?'<div class="te-progress" aria-label="Preparación">'+paths[group.delivery.method].map((step,index)=>'<span class="'+(index<=group.stage?'te-done':'')+'">'+(index<=group.stage?'✓ ':'')+step+'</span>').join('')+'</div>':'<p class="te-muted">'+(order.payment==='pending'?'La preparación comenzará cuando se apruebe el pago.':'Subpedido cancelado, sin preparación.')+'</p>')+(seller&&order.payment==='approved'&&group.stage<3?'<button type="button" class="te-button te-primary cursor-interaction" data-advance="'+order.id+'">Marcar: '+paths[group.delivery.method][group.stage+1]+'</button>':'')+'</section>').join('')+(!seller&&order.payment==='pending'?button('payment','Resolver pago simulado',order.id,true):'')+button(seller?'seller-orders':'orders','Volver a pedidos')+'</div>';
+  }
+  /**
+   * Lista compras propias o subpedidos según el perfil de revisión.
+   * @param {boolean} seller Limitar a tienda activa.
+   * @returns {string} Lista.
+   */
+  function orderList(seller=false) { const list=state.orders.filter(order=>!seller||order.groups.some(group=>group.store===state.seller)); return '<div class="te-stack"><div class="te-eyebrow">'+(seller?esc(storeBy(state.seller).name):state.profile==='admin'?'Supervisión de plataforma':'Tu actividad')+'</div><h1>'+(seller?'Subpedidos':state.profile==='admin'?'Pedidos generales':'Mis compras')+'</h1>'+(list.length?list.map(order=>'<section class="te-panel te-row"><div><h3>'+order.id+'</h3><p class="te-muted">'+(seller?'Productos de tu tienda':order.groups.length+' tienda(s) · '+money(order.total))+'</p></div><span class="te-chip">'+(seller?(order.payment==='approved'?paths[order.groups.find(group=>group.store===state.seller).delivery.method][order.groups.find(group=>group.store===state.seller).stage]:order.payment==='pending'?'Pendiente de pago':'Cancelado'):status(order))+'</span>'+button(seller?'seller-order':state.profile==='admin'?'admin-order':'order','Ver detalle',order.id)+'</section>').join(''):empty('Todavía no hay pedidos','Completa una compra de prueba desde el catálogo para explorar este recorrido.'))+'</div>'; }
+  /**
+   * Lista tiendas activas para visitantes y todas las tiendas para administración.
+   * @returns {string} Tiendas con moderación opcional.
+   */
+  function storeList() { const admin=state.profile==='admin'; return '<div class="te-stack"><div><div class="te-eyebrow">'+(admin?'Administración':'Conoce quién está detrás')+'</div><h1>'+(admin?'Tiendas de la plataforma':'Distintas tiendas, nuevas ideas')+'</h1></div><div class="te-store-grid">'+stores.filter(store=>admin||store.active).map(store=>'<section class="te-panel te-stack"><span class="te-store-mark" aria-hidden="true">'+store.name[0]+'</span><h2>'+esc(store.name)+'</h2><p class="te-muted">'+esc(store.city)+' · Tienda ficticia</p><span class="te-chip">'+(store.active?'Activa':'Pausada')+'</span>'+button('store','Explorar productos',store.id)+(admin?'<button type="button" class="te-button cursor-interaction" data-toggle-store="'+store.id+'">'+(store.active?'Pausar tienda':'Activar tienda')+'</button>':'')+'</section>').join('')+'</div></div>'; }
+  /**
+   * Dibuja el catálogo de una tienda, con retirada administrativa de publicaciones.
+   * @returns {string} Vista de tienda.
+   */
+  function storeDetail() { const store=storeBy(state.selected); if(!store) return empty('Tienda no encontrada','Regresa al catálogo de tiendas.'); const admin=state.profile==='admin'; const list=products.filter(product=>product.store===store.id&&(admin||product.published&&store.active)); return '<div class="te-stack">'+button('stores','← Todas las tiendas')+'<div class="te-panel te-row"><div><div class="te-eyebrow">'+esc(store.city)+'</div><h1>'+esc(store.name)+'</h1><p class="te-muted">Accesorios para tu espacio · Tienda ficticia</p></div><span class="te-store-mark" aria-hidden="true">'+store.name[0]+'</span></div>'+productGrid(list)+(admin?'<section class="te-panel te-stack"><h3>Moderar publicaciones</h3>'+list.map(product=>'<div class="te-row"><span>'+esc(product.name)+' · '+(product.published?'Publicada':'Retirada')+'</span><button type="button" class="te-button cursor-interaction" data-moderate="'+product.id+'" '+(!product.published?'disabled':'')+'>Retirar publicación</button></div>').join('')+'</section>':'')+'</div>'; }
+  /**
+   * Muestra inventario propio sin introducir métricas comerciales inventadas.
+   * @returns {string} Panel de vendedor.
+   */
+  function sellerProducts() { return '<div class="te-stack"><div class="te-row"><div><div class="te-eyebrow">'+esc(storeBy(state.seller).name)+'</div><h1>Mis productos</h1></div>'+button('edit-product','Nuevo producto','new',true)+'</div>'+products.filter(product=>product.store===state.seller).map(product=>'<section class="te-panel te-row"><div><h3>'+esc(product.name)+'</h3><p class="te-muted">'+money(product.price)+' · '+product.stock+' físicas · '+reserved(product.id)+' reservadas</p></div><span class="te-chip">'+(product.published?'Publicado':'Sin publicar')+'</span>'+button('edit-product','Editar',product.id)+'</section>').join('')+'</div>'; }
+  /**
+   * Representa edición de publicación; las imágenes quedan ilustradas, sin subir archivos.
+   * @returns {string} Formulario local.
+   */
+  function editProduct() { const product=productBy(state.selected)||{name:'',description:'',category:'Audio',price:0,stock:0,published:false}; return '<section class="te-panel te-stack"><div class="te-eyebrow">'+esc(storeBy(state.seller).name)+'</div><h1>'+(state.selected==='new'?'Nuevo producto':'Editar producto')+'</h1><form data-form="product" class="te-form-grid"><label class="te-field te-wide">Nombre<input name="name" required value="'+esc(product.name)+'"></label><label class="te-field te-wide">Descripción<textarea name="description" required>'+esc(product.description)+'</textarea></label><label class="te-field">Categoría<select name="category">'+options(categories.map(name=>[name,name]),product.category)+'</select></label><label class="te-field">Precio (Bs)<input name="price" type="number" min="0.01" step="0.01" value="'+(product.price/100)+'" required></label><label class="te-field">Existencias físicas<input name="stock" type="number" min="'+(product.id?reserved(product.id):0)+'" step="1" value="'+product.stock+'" required></label><label class="te-field">Publicación<select name="published">'+options([['yes','Publicado'],['no','Sin publicar']],product.published?'yes':'no')+'</select></label><div class="te-wide te-banner">Imagen ilustrativa por categoría. La carga de imágenes se diseñará como selector con vista previa en Angular; aquí no se almacenan archivos.</div><div class="te-actions te-wide"><button type="submit" class="te-button te-primary cursor-interaction">Guardar producto</button>'+button('seller-products','Cancelar')+'</div></form></section>'; }
+  /**
+   * Guarda cambios propios y conserva las reservas existentes.
+   * @param {HTMLFormElement} form Formulario validado.
+   */
+  function saveProduct(form) { const data=new FormData(form); const current=productBy(state.selected); const stock=Number(data.get('stock')); if(current&&stock<reserved(current.id)) { notify('Las existencias no pueden ser menores que las unidades reservadas.'); return; } const changes={name:String(data.get('name')).trim(),description:String(data.get('description')).trim(),category:String(data.get('category')),price:Math.round(Number(data.get('price'))*100),stock,published:data.get('published')==='yes'}; if(!changes.name||!changes.description) { notify('Nombre y descripción deben contener texto.'); return; } if(current) Object.assign(current,changes); else products.push({...changes,id:'p'+(products.length+1),store:state.seller}); navigate('seller-products'); notify('Publicación actualizada solo en esta sesión de diseño.'); }
+  /**
+   * Cambia de pantalla y limpia mensajes antiguos; no realiza peticiones.
+   * @param {string} page Vista.
+   * @param {string} [id] Recurso.
+   */
+  function navigate(page,id='') { state.page=page; state.selected=id; notify(''); render(); }
+  /**
+   * Reconstruye solo la zona de contenido y mantiene los controles de revisión estables.
+   */
+  function render() {
+    const total=Object.values(state.cart).reduce((sum,qty)=>sum+qty,0);
+    const nav=state.profile==='buyer'?[['catalog','Catálogo'],['stores','Tiendas'],['cart','Carrito ('+total+')'],[state.buyer?'orders':'login',state.buyer?'Mis compras':'Acceder']]:state.profile==='seller'?[['seller-products','Productos'],['seller-orders','Subpedidos']]:[['stores','Tiendas'],['orders','Pedidos']];
+    root.querySelector('#te-nav').innerHTML=nav.map(([page,label])=>'<button type="button" class="te-link cursor-interaction" data-go="'+page+'" '+(state.page===page?'aria-current="page"':'')+'>'+label+'</button>').join('')+(state.profile==='buyer'&&state.buyer?'<button type="button" class="te-link cursor-interaction" data-action="logout">Salir</button>':'');
+    root.querySelector('#te-seller-switch').hidden=state.profile!=='seller';
+    const order=state.orders.find(order=>order.id===state.selected);
+    const screens={catalog,product:productDetail,cart,login:auth,register:auth,delivery,review,payment,orders:()=>orderList(false),order:()=>order?orderDetail(order):empty('Pedido no encontrado','Vuelve a tus compras.'),stores:storeList,store:storeDetail,'seller-products':sellerProducts,'edit-product':editProduct,'seller-orders':()=>orderList(true),'seller-order':()=>order?orderDetail(order,true):empty('Subpedido no encontrado','Revisa los pedidos de tu tienda.'),'admin-order':()=>order?orderDetail(order):empty('Pedido no encontrado','Revisa el listado de pedidos.')};
+    view.innerHTML=(screens[state.page]||catalog)();
+    // En administración el detalle es de inspección: nunca ofrece controles de pago propios del comprador.
+    if(state.profile==='admin') view.querySelectorAll('[data-go="payment"]').forEach(element=>element.remove());
+  }
+  /**
+   * Atiende acciones delegadas para conservar interactividad después de cada renderizado.
+   * @param {MouseEvent} event Interacción nativa.
+   */
+  function handleClick(event) {
+    const target=event.target.closest('button'); if(!target||!root.contains(target)||target.disabled) return;
+    if(target.dataset.go) { if(target.dataset.go==='delivery'&&!state.buyer) navigate('login'); else navigate(target.dataset.go,target.dataset.id||''); return; }
+    if(target.dataset.add) { const product=productBy(target.dataset.add); if(state.profile!=='buyer') { notify('Cambia al perfil Comprador para explorar una compra.'); return; } const next=(state.cart[product.id]||0)+1; if(next>available(product)||!product.published||!storeBy(product.store).active) { notify('No hay unidades disponibles para esa cantidad.'); return; } state.cart[product.id]=next; render(); notify(product.name+' agregado al carrito.'); }
+    if(target.dataset.remove) { delete state.cart[target.dataset.remove]; render(); }
+    if(target.dataset.qty) { const id=target.dataset.qty; const next=state.cart[id]+Number(target.dataset.step); if(next<=0) delete state.cart[id]; else if(next<=available(productBy(id))) state.cart[id]=next; else notify('La cantidad supera las unidades disponibles.'); render(); }
+    if(target.dataset.payment) resolvePayment(target.dataset.payment);
+    if(target.dataset.advance) { const order=state.orders.find(order=>order.id===target.dataset.advance); const group=order?.groups.find(group=>group.store===state.seller); if(group&&order.payment==='approved'&&group.stage<3) { group.stage++; render(); notify('Estado del subpedido actualizado.'); } }
+    if(target.dataset.toggleStore) { const store=storeBy(target.dataset.toggleStore); if(store.active) { state.selected=store.id; view.innerHTML='<section class="te-panel te-auth te-stack"><h2>¿Pausar '+esc(store.name)+'?</h2><p>Impedirá nuevas compras de esta tienda. Sus pedidos existentes seguirán disponibles para preparación.</p><button type="button" class="te-button te-primary cursor-interaction" data-action="confirm-pause">Pausar tienda</button>'+button('stores','Cancelar')+'</section>'; } else { store.active=true; render(); notify('Tienda activada.'); } }
+    if(target.dataset.moderate) { productBy(target.dataset.moderate).published=false; render(); notify('Publicación retirada de nuevas compras.'); }
+    if(target.dataset.action==='confirm-pause') { storeBy(state.selected).active=false; navigate('stores'); notify('Tienda pausada. Los pedidos existentes se conservan.'); }
+    if(target.dataset.action==='create-order') createOrder();
+    if(target.dataset.action==='clear') { Object.assign(state,{query:'',category:'',store:'',min:'',max:'',sort:'default',gridLimit:6}); render(); }
+    if(target.dataset.action==='more') { state.gridLimit+=6; render(); }
+    if(target.dataset.action==='logout') { state.buyer=false; navigate('catalog'); notify('Sesión de prueba cerrada.'); }
+  }
+  /**
+   * Gestiona formularios locales sin enviar información ni recargar la conversación.
+   * @param {SubmitEvent} event Envío.
+   */
+  function handleSubmit(event) { const form=event.target; if(!form.dataset.form) return; event.preventDefault(); if(!form.reportValidity()) return; const data=new FormData(form); switch(form.dataset.form) { case 'search':state.query=String(data.get('query')||'').trim();state.gridLimit=6;render();break; case 'auth':state.buyer=true;navigate(cartGroups().length?'delivery':'orders');notify('Acceso ficticio iniciado. No se enviaron credenciales.');break; case 'delivery':captureDelivery(form);navigate('review');break; case 'product':saveProduct(form);break; } }
+  /**
+   * Actualiza selección de perfil, filtros o entrega manteniendo los demás datos de prueba.
+   * @param {Event} event Cambio.
+   */
+  function handleChange(event) { const input=event.target; if(input.id==='te-profile') { state.profile=input.value; navigate(input.value==='buyer'?'catalog':input.value==='seller'?'seller-products':'stores'); } else if(input.id==='te-seller') { state.seller=input.value; navigate('seller-products'); } else if(input.dataset.filter) { if(!input.checkValidity()) { input.reportValidity(); return; } state[input.dataset.filter]=input.value; state.gridLimit=6; render(); } else if(input.dataset.method) { captureDelivery(input.closest('form')); render(); } }
+  root.addEventListener('click',handleClick);
+  root.addEventListener('submit',handleSubmit);
+  root.addEventListener('change',handleChange);
+  render();
+  // El ajuste opcional solo cambia geometría visual; no modifica requisitos ni datos comerciales.
+  if(globalThis.Tweak) { const appearance={radius:20}; const tweak=new Tweak({container:root,onChange:()=>root.style.setProperty('--te-radius',appearance.radius+'px')}); tweak.addSlider(appearance,'radius',{label:'Redondeado de bloques',min:4,max:28,step:2,unit:'px'}); }
+})();
+</script>
+</body>
+</html>
