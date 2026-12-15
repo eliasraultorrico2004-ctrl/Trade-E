@@ -1,0 +1,46 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Trade-E: desarrollar",
+      "type": "process",
+      "command": "node",
+      "args": ["${workspaceFolder}/scripts/trade-e.mjs", "dev"],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Trade-E: compilar",
+      "type": "process",
+      "command": "node",
+      "args": ["${workspaceFolder}/scripts/trade-e.mjs", "build"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Trade-E: pruebas",
+      "type": "process",
+      "command": "node",
+      "args": ["${workspaceFolder}/scripts/trade-e.mjs", "test"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Trade-E: contratos",
+      "type": "process",
+      "command": "node",
+      "args": ["${workspaceFolder}/scripts/trade-e.mjs", "build:contracts"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Trade-E: iniciar PostgreSQL",
+      "type": "process",
+      "command": "node",
+      "args": ["${workspaceFolder}/scripts/trade-e.mjs", "db:start"],
+      "problemMatcher": []
+    }
+  ]
+}

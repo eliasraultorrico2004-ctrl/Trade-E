@@ -1,0 +1,16 @@
+{
+  "name": "@trade-e/web",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@angular/common": "22.3.3",
+    "@angular/compiler": "22.3.3",
+    "@angular/core": "22.3.3",
+    "@angular/forms": "22.3.3",
+    "@angular/platform-browser": "22.3.3",
+    "@angular/router": "22.3.3",
+    "@trade-e/contracts": "0.1.0",
+    "rxjs": "7.8.2",
+    "tslib": "2.8.1"
+  }
+}

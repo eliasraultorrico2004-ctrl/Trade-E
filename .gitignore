@@ -1,0 +1,18 @@
+# Dependencias, compilados y cachés regenerables.
+node_modules/
+dist/
+.angular/
+coverage/
+*.tsbuildinfo
+
+# Configuración privada y datos locales; los ejemplos sí se versionan.
+.env
+.env.*
+!.env.example
+.local/
+.tools/
+*.log
+
+# Archivos temporales del sistema.
+.DS_Store
+Thumbs.db

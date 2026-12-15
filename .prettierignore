@@ -1,0 +1,11 @@
+node_modules
+dist
+.angular
+.local
+.tools
+package-lock.json
+docs/diseno/prototipo.html
+docs/estandares-desarrollo.md
+docs/fase-1-alcance.md
+docs/fase-2-diseno.md
+AGENTS.md

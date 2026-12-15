@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Trade-E: API",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "${workspaceFolder}/.tools/node-v24.24.0-win-x64/node.exe",
+      "runtimeArgs": ["--env-file=${workspaceFolder}/.env", "--import", "tsx"],
+      "program": "${workspaceFolder}/apps/api/src/main.ts",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Trade-E: contratos",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "Trade-E: interfaz",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}/apps/web/src"
+    }
+  ]
+}

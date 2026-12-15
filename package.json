@@ -1,0 +1,45 @@
+{
+  "name": "trade-e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Demostración de comercio electrónico con múltiples vendedores en Bolivia.",
+  "engines": {
+    "node": ">=24.15.0 <25",
+    "npm": ">=11 <12"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:contracts": "npm run build --workspace @trade-e/contracts",
+    "build:api": "npm run build --workspace @trade-e/api",
+    "build:web": "ng build web",
+    "build": "npm run build:contracts && npm run build:api && npm run build:web",
+    "predev": "npm run build:contracts",
+    "dev": "concurrently --kill-others --names API,WEB \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev --workspace @trade-e/api",
+    "dev:web": "ng serve web --host localhost --port 4200",
+    "db:migrate": "node --env-file=.env scripts/database.mjs migrate",
+    "db:seed": "node --env-file=.env scripts/database.mjs seed",
+    "db:check": "node --env-file=.env scripts/database.mjs check",
+    "test": "npm run build:contracts && node --env-file=.env --import tsx --test apps/api/test/*.test.ts",
+    "lint": "eslint apps/api packages/contracts scripts && tsc --noEmit -p apps/web/tsconfig.app.json && tsc --noEmit -p apps/api/tsconfig.test.json",
+    "format:check": "prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.1",
+    "@angular/cli": "22.3.1",
+    "@angular/compiler-cli": "22.3.3",
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.5",
+    "concurrently": "10.1.0",
+    "eslint": "10.17.0",
+    "pg": "8.23.1",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  }
+}

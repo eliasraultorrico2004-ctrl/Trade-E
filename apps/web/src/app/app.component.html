@@ -1,0 +1,26 @@
+<!-- Shell adaptable. El enlace de salto y los títulos enfocables facilitan la navegación por teclado. -->
+<a class="skip-link" href="#main-content">Saltar al contenido</a>
+<div class="demo-bar">Demostración en Bolivia · Precios en Bs · Sin cobros ni entregas reales</div>
+<header class="site-header content-width">
+  <a class="brand" routerLink="/" aria-label="Trade-E, inicio"
+    ><span aria-hidden="true">T</span>Trade-E</a
+  >
+  <nav aria-label="Navegación principal">
+    <a
+      routerLink="/"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      >Inicio</a
+    >
+    <a routerLink="/demostracion" routerLinkActive="active" ariaCurrentWhenActive="page"
+      >La demostración</a
+    >
+    <a class="button secondary" href="/diseno/prototipo.html">Explorar prototipo</a>
+  </nav>
+</header>
+<main id="main-content" class="content-width"><router-outlet (activate)="focusPageTitle()" /></main>
+<footer class="site-footer content-width">
+  <strong>Trade-E</strong><span>Muchas tiendas. Un espacio para descubrir.</span
+  ><span>Bolivia · BOB</span>
+</footer>

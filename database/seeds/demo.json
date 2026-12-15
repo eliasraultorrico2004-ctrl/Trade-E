@@ -1,0 +1,257 @@
+{
+  "users": [
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "email": "comprador@trade-e.example",
+      "name": "Comprador de prueba",
+      "role": "buyer"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "email": "admin@trade-e.example",
+      "name": "Administrador de prueba",
+      "role": "admin"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000003",
+      "email": "vendedor1@trade-e.example",
+      "name": "Vendedor de Andes Studio",
+      "role": "seller"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000004",
+      "email": "vendedor2@trade-e.example",
+      "name": "Vendedor de Nexo Digital",
+      "role": "seller"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000005",
+      "email": "vendedor3@trade-e.example",
+      "name": "Vendedor de Mesa Norte",
+      "role": "seller"
+    }
+  ],
+  "stores": [
+    {
+      "id": "20000000-0000-4000-8000-000000000001",
+      "sellerId": "10000000-0000-4000-8000-000000000003",
+      "name": "Andes Studio",
+      "city": "La Paz",
+      "pickupPoint": "Punto ficticio Andes Studio - La Paz"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000002",
+      "sellerId": "10000000-0000-4000-8000-000000000004",
+      "name": "Nexo Digital",
+      "city": "Cochabamba",
+      "pickupPoint": "Punto ficticio Nexo Digital - Cochabamba"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000003",
+      "sellerId": "10000000-0000-4000-8000-000000000005",
+      "name": "Mesa Norte",
+      "city": "Santa Cruz de la Sierra",
+      "pickupPoint": "Punto ficticio Mesa Norte - Santa Cruz de la Sierra"
+    }
+  ],
+  "categories": [
+    {
+      "id": "audio",
+      "name": "Audio"
+    },
+    {
+      "id": "perifericos",
+      "name": "Periféricos"
+    },
+    {
+      "id": "soportes",
+      "name": "Soportes"
+    },
+    {
+      "id": "organizacion",
+      "name": "Organización"
+    }
+  ],
+  "products": [
+    {
+      "id": "30000000-0000-4000-8000-000000000001",
+      "storeId": "20000000-0000-4000-8000-000000000001",
+      "categoryId": "audio",
+      "name": "Audífonos de estudio",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/audio.svg",
+      "priceCents": 18500,
+      "stock": 6
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000002",
+      "storeId": "20000000-0000-4000-8000-000000000001",
+      "categoryId": "perifericos",
+      "name": "Teclado compacto",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/perifericos.svg",
+      "priceCents": 21000,
+      "stock": 7
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000003",
+      "storeId": "20000000-0000-4000-8000-000000000001",
+      "categoryId": "soportes",
+      "name": "Soporte de aluminio",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/soportes.svg",
+      "priceCents": 12500,
+      "stock": 8
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000004",
+      "storeId": "20000000-0000-4000-8000-000000000001",
+      "categoryId": "organizacion",
+      "name": "Organizador modular",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/organizacion.svg",
+      "priceCents": 6500,
+      "stock": 9
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000005",
+      "storeId": "20000000-0000-4000-8000-000000000001",
+      "categoryId": "perifericos",
+      "name": "Ratón inalámbrico",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/perifericos.svg",
+      "priceCents": 9500,
+      "stock": 10
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000006",
+      "storeId": "20000000-0000-4000-8000-000000000001",
+      "categoryId": "audio",
+      "name": "Altavoz de escritorio",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/audio.svg",
+      "priceCents": 14500,
+      "stock": 0
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000007",
+      "storeId": "20000000-0000-4000-8000-000000000002",
+      "categoryId": "audio",
+      "name": "Audífonos ligeros",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/audio.svg",
+      "priceCents": 15500,
+      "stock": 7
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000008",
+      "storeId": "20000000-0000-4000-8000-000000000002",
+      "categoryId": "perifericos",
+      "name": "Teclado esencial",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/perifericos.svg",
+      "priceCents": 17500,
+      "stock": 8
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000009",
+      "storeId": "20000000-0000-4000-8000-000000000002",
+      "categoryId": "soportes",
+      "name": "Base para portátil",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/soportes.svg",
+      "priceCents": 11000,
+      "stock": 9
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000010",
+      "storeId": "20000000-0000-4000-8000-000000000002",
+      "categoryId": "organizacion",
+      "name": "Organizador de cables",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/organizacion.svg",
+      "priceCents": 3500,
+      "stock": 10
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000011",
+      "storeId": "20000000-0000-4000-8000-000000000002",
+      "categoryId": "perifericos",
+      "name": "Ratón ergonómico",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/perifericos.svg",
+      "priceCents": 13500,
+      "stock": 6
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000012",
+      "storeId": "20000000-0000-4000-8000-000000000002",
+      "categoryId": "audio",
+      "name": "Altavoz compacto",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/audio.svg",
+      "priceCents": 12000,
+      "stock": 7
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000013",
+      "storeId": "20000000-0000-4000-8000-000000000003",
+      "categoryId": "audio",
+      "name": "Audífonos de trabajo",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/audio.svg",
+      "priceCents": 16500,
+      "stock": 8
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000014",
+      "storeId": "20000000-0000-4000-8000-000000000003",
+      "categoryId": "perifericos",
+      "name": "Teclado de perfil bajo",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/perifericos.svg",
+      "priceCents": 22500,
+      "stock": 9
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000015",
+      "storeId": "20000000-0000-4000-8000-000000000003",
+      "categoryId": "soportes",
+      "name": "Soporte plegable",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/soportes.svg",
+      "priceCents": 8500,
+      "stock": 10
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000016",
+      "storeId": "20000000-0000-4000-8000-000000000003",
+      "categoryId": "organizacion",
+      "name": "Bandeja de escritorio",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/organizacion.svg",
+      "priceCents": 7500,
+      "stock": 6
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000017",
+      "storeId": "20000000-0000-4000-8000-000000000003",
+      "categoryId": "organizacion",
+      "name": "Alfombrilla amplia",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/organizacion.svg",
+      "priceCents": 5500,
+      "stock": 7
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000018",
+      "storeId": "20000000-0000-4000-8000-000000000003",
+      "categoryId": "soportes",
+      "name": "Soporte para auriculares",
+      "description": "Accesorio ficticio para estudiar, trabajar y crear. Precio y existencias de demostración.",
+      "imagePath": "/assets/products/soportes.svg",
+      "priceCents": 6000,
+      "stock": 8
+    }
+  ]
+}
