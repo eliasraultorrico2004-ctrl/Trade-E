@@ -10,11 +10,12 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       <h1 tabindex="-1">Conoce la demostración</h1>
       <p>Trade-E reúne tiendas ficticias de accesorios tecnológicos y de escritorio en Bolivia.</p>
       <p>
-        El prototipo permite explorar compras con varios vendedores, elegir entregas y resolver
-        pagos de prueba. No realiza cobros ni entregas reales.
+        Los productos, precios y entregas forman parte de una demostración. No se realizan cobros ni
+        entregas reales.
       </p>
       <p>
-        Utiliza datos ficticios al recorrerlo. Los cambios del prototipo se pierden al recargar.
+        Si accedes como vendedor, las publicaciones que guardas se conservan. Utiliza datos
+        ficticios e imágenes de prueba.
       </p>
       <a class="button" href="/diseno/prototipo.html">Abrir prototipo navegable</a>
     </section>

@@ -4,9 +4,9 @@ Demostración de comercio electrónico con múltiples vendedores en Bolivia. Ang
 
 ## Estado actual
 
-Fase 3 preparada y verificada localmente. Existe una portada Angular conectada a la API, configuración de VS Code, base de datos con migraciones, datos ficticios y autenticación básica por sesiones.
+Fase 4 implementada: catálogo público con búsqueda y filtros, fichas de producto y tienda, acceso real y panel de vendedor para crear y editar publicaciones, inventario e imagen principal. Los datos se conservan en PostgreSQL.
 
-El catálogo completo, el carrito, la creación de pedidos y los pagos simulados de la aplicación Angular se implementarán en las fases 4 a 6. El prototipo de la fase 2 permite explorar esos recorridos con estado local independiente; no escribe en PostgreSQL.
+El carrito, la creación de pedidos y los pagos simulados de la aplicación Angular se implementarán en la fase 5. El registro público y las operaciones restantes de cuentas y pedidos corresponden a la fase 6. El prototipo de la fase 2 conserva los recorridos de diseño con estado local independiente.
 
 ## Inicio rápido en Windows
 
@@ -22,6 +22,9 @@ node scripts/trade-e.mjs dev
 La primera orden descarga y verifica Node.js local si falta, instala dependencias mediante npm ci, conserva o genera .env, inicia el clúster exclusivo de PostgreSQL, aplica migraciones y carga datos ficticios sin sobrescribirlos. La segunda inicia interfaz y API; Ctrl+C detiene ambos procesos.
 
 - Interfaz: http://localhost:4200
+- Catálogo: http://localhost:4200/catalogo
+- Acceso: http://localhost:4200/acceso
+- Panel de vendedor: http://localhost:4200/vendedor/productos
 - API: http://127.0.0.1:3000/api/health/live
 - Disponibilidad de PostgreSQL: http://127.0.0.1:3000/api/health/ready
 - Prototipo archivado: http://localhost:4200/diseno/prototipo.html
@@ -72,7 +75,9 @@ Las decisiones y sus fuentes están en la [arquitectura de la fase 3](docs/fase-
 
 Cuentas disponibles en la API: comprador@trade-e.example, admin@trade-e.example y vendedor1@trade-e.example a vendedor3@trade-e.example. Consultar DEMO_PASSWORD en el archivo .env local; nunca copiarlo al repositorio, al frontend o a la documentación.
 
-Repetir la carga conserva las cuentas y sus contraseñas existentes. Cambiar DEMO_PASSWORD después de la primera carga no cambia las derivaciones almacenadas. El formulario Angular de acceso se incorporará en la fase 6; el acceso del prototipo continúa siendo ficticio.
+Repetir la carga conserva las cuentas y sus contraseñas existentes. Cambiar DEMO_PASSWORD después de la primera carga no cambia las derivaciones almacenadas. El formulario Angular de acceso ya utiliza la sesión real; el acceso del prototipo archivado continúa siendo ficticio. Las cuentas vendedor1 a vendedor3 administran exclusivamente su tienda.
+
+Para actualizar una instalación de la fase 3, ejecutar db:start y db:migrate mediante el mismo ejecutor antes de dev. No se editan migraciones ya aplicadas. La migración 003 habilita el catálogo y sus imágenes.
 
 ## Estructura del repositorio
 
@@ -101,7 +106,7 @@ node scripts/trade-e.mjs format:check
 node scripts/trade-e.mjs db:check
 ```
 
-Las pruebas requieren la base aislada iniciada, migrada y cargada. Solo limpian las sesiones que crean y revierten las modificaciones de prueba. No ejecutarlas contra una base de producción.
+Las pruebas requieren la base aislada iniciada, migrada y cargada. Las suites se ejecutan por archivo en serie. El catálogo utiliza cuentas, tiendas y publicaciones temporales propias y las elimina después; las pruebas de la base revierten sus modificaciones y limpian solo sus sesiones. No ejecutarlas contra una base de producción.
 
 También existen db:migrate, db:seed y build:contracts. Las migraciones ya aplicadas no se editan; se añaden nuevos archivos. Los contratos deben recompilarse si se modifican durante una sesión de desarrollo.
 
@@ -111,22 +116,25 @@ En VS Code, Ejecutar tarea ofrece desarrollar, compilar, pruebas e iniciar Postg
 
 - Compilación de contratos, API y Angular de producción correcta.
 - Análisis estático y comprobación estricta de tipos correctos.
-- Catorce pruebas de integración correctas.
+- Veintiocho pruebas correctas: integración de sesiones, catálogo, imágenes, revisiones e inventario, y conversión monetaria del formulario.
 - Migraciones, carga y comprobación de rol limitado correctas: 5 usuarios, 3 tiendas, 4 categorías y 18 productos.
 - Comunicación HTTP mediante Angular y su proxy correcta; base disponible y prototipo accesible.
-- Auditoría npm sin avisos de vulnerabilidad en la comprobación de esta fase.
+- Revisión en navegador de búsqueda, fichas, acceso, alta, edición, imagen PNG, retirada, republicación y cierre de sesión.
+- Vistas revisadas a 320 y 768 px sin desbordamiento horizontal. Sin errores de consola en los recorridos comprobados.
+- Auditoría npm sin avisos en la fase 3; la fase 4 no añade dependencias.
 
-Las pruebas todavía no cubren la compra Angular completa, concurrencia de reservas ni una revisión visual móvil. El detalle de lo implementado y pendiente está en la documentación de arquitectura.
+Las pruebas todavía no cubren la compra Angular completa ni la concurrencia de reservas de compra. La comprobación adaptable utiliza tamaños de navegador, no dispositivos físicos. El detalle y sus límites están en la documentación de la fase 4.
 
 ## Documentación y convenciones
 
 - [Fase 1: alcance](docs/fase-1-alcance.md).
 - [Fase 2: diseño](docs/fase-2-diseno.md) y [prototipo navegable](docs/diseno/prototipo.html).
 - [Fase 3: arquitectura](docs/fase-3-arquitectura.md).
+- [Fase 4: catálogo y publicaciones](docs/fase-4-catalogo.md).
 - [API HTTP](docs/api.md).
 - [Modelo de datos y migraciones](database/README.md).
 - [Estándares de desarrollo en español](docs/estandares-desarrollo.md) e [instrucciones del repositorio](AGENTS.md).
 
 Documentar propósito, contratos, reglas y decisiones junto con cada cambio. Mantener responsabilidades separadas y no incluir secretos en código, comentarios o ejemplos. Las comprobaciones deben comunicar su alcance y sus límites.
 
-El siguiente trabajo es la fase 4: catálogo completo y gestión de publicaciones por vendedor.
+El siguiente trabajo es la fase 5: carrito, entregas por tienda, pedidos y pagos simulados.

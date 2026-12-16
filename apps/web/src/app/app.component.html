@@ -16,9 +16,31 @@
     <a routerLink="/demostracion" routerLinkActive="active" ariaCurrentWhenActive="page"
       >La demostración</a
     >
-    <a class="button secondary" href="/diseno/prototipo.html">Explorar prototipo</a>
+    <a routerLink="/catalogo" routerLinkActive="active" ariaCurrentWhenActive="page">Catálogo</a>
+    <a
+      routerLink="/tiendas"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >Tiendas</a
+    >
+    @if (session.user(); as user) {
+      @if (user.role === 'seller') {
+        <a routerLink="/vendedor/productos" routerLinkActive="active" ariaCurrentWhenActive="page"
+          >Mis productos</a
+        >
+      }
+      <button class="button secondary" type="button" (click)="logout()" [disabled]="closing()">
+        {{ closing() ? 'Cerrando…' : 'Salir' }}
+      </button>
+    } @else {
+      <a class="button secondary" routerLink="/acceso">Acceder</a>
+    }
   </nav>
 </header>
+@if (notice()) {
+  <p class="content-width field-error" role="alert">{{ notice() }}</p>
+}
 <main id="main-content" class="content-width"><router-outlet (activate)="focusPageTitle()" /></main>
 <footer class="site-footer content-width">
   <strong>Trade-E</strong><span>Muchas tiendas. Un espacio para descubrir.</span

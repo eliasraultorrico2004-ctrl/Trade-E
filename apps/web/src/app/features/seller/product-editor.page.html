@@ -1,0 +1,133 @@
+<!-- Formulario de edición propia con límites compartidos, imagen principal y errores vinculados a sus campos. -->
+<a routerLink="/vendedor/productos" class="back-link">← Mis productos</a>
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Tu publicación</p>
+    <h1 tabindex="-1">{{id()?'Editar producto':'Nuevo producto'}}</h1>
+  </div>
+</section>
+@if(loading()){
+<p role="status">Cargando formulario…</p>
+}@else if(!loaded()){
+<section class="empty-state">
+  <p role="alert">{{error()}}</p>
+  <button type="button" class="button secondary" (click)="reload()">Reintentar</button>
+</section>
+}@else{
+<form [formGroup]="form" (ngSubmit)="save()" class="editor-layout">
+  <section class="panel form-stack">
+    <label
+      >Nombre<input
+        formControlName="name"
+        required
+        [maxlength]="limits.name"
+        [attr.aria-invalid]="invalid('name')"
+        aria-describedby="name-error" /></label
+    >@if(invalid('name')){
+    <p id="name-error" class="field-error">
+      Escribe un nombre de hasta {{limits.name}} caracteres.
+    </p>
+    }<label
+      >Descripción<textarea
+        formControlName="description"
+        required
+        [maxlength]="limits.description"
+        rows="5"
+        [attr.aria-invalid]="invalid('description')"
+        aria-describedby="description-error"
+      ></textarea></label
+    >@if(invalid('description')){
+    <p id="description-error" class="field-error">
+      Escribe una descripción de hasta {{limits.description}} caracteres.
+    </p>
+    }<label
+      >Categoría<select formControlName="categoryId" required>
+        <option value="">Seleccionar categoría</option>
+        @for(category of categories();track category.id){
+        <option [value]="category.id">{{category.name}}</option>
+        }
+      </select></label
+    >
+    <div class="field-pair">
+      <label
+        >Precio (Bs)<input
+          formControlName="price"
+          inputmode="decimal"
+          placeholder="125,00"
+          required
+          [attr.aria-invalid]="invalid('price')"
+          aria-describedby="price-error" /></label
+      ><label
+        >Existencias físicas<input
+          formControlName="stock"
+          type="number"
+          [min]="reserved()"
+          [max]="limits.stock"
+          step="1"
+          required
+          [attr.aria-invalid]="invalid('stock')"
+          aria-describedby="stock-error"
+      /></label>
+    </div>
+    @if(invalid('price')){
+    <p id="price-error" class="field-error">
+      Usa un importe entre Bs 0,01 y Bs 1.000.000,00, con hasta dos decimales y sin separadores de
+      miles.
+    </p>
+    }@if(invalid('stock')){
+    <p id="stock-error" class="field-error">
+      Escribe unidades enteras entre {{reserved()}} y {{limits.stock}}.
+    </p>
+    }
+    <p class="muted">
+      {{reserved()}} unidades reservadas. Las existencias físicas deben cubrirlas.
+    </p>
+    <label class="checkbox-field"
+      ><input formControlName="published" type="checkbox" />Publicar para la venta</label
+    >
+    <p class="muted">Retirar una publicación conserva los pedidos anteriores.</p>
+  </section>
+  <aside class="panel form-stack">
+    <h2>Imagen principal</h2>
+    <img
+      class="image-preview"
+      [src]="form.controls.imagePath.value"
+      alt="Vista previa de la imagen principal"
+      width="400"
+      height="300"
+    /><label
+      >Ilustración o imagen actual<select formControlName="imagePath">
+        @for(path of illustrations;track path){
+        <option [value]="path">
+          {{path.includes('audio')?'Audio':path.includes('perifericos')?'Periféricos':path.includes('soportes')?'Soportes':'Organización'}}
+        </option>
+        }@if(form.controls.imagePath.value.startsWith('/api/media/')){
+        <option [value]="form.controls.imagePath.value">Imagen cargada de tu tienda</option>
+        }
+      </select></label
+    ><label
+      >Cargar imagen<input
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        [disabled]="uploading()||busy()"
+        (change)="upload($event)" /></label
+    ><small>PNG, JPEG o WebP · Máximo 2 MiB. Utiliza imágenes de prueba.</small>@if(uploading()){
+    <p role="status">Cargando imagen…</p>
+    }@if(imageError()){
+    <p class="field-error" role="alert">{{imageError()}}</p>
+    }
+  </aside>
+  <div class="editor-footer">
+    @if(error()){
+    <p class="field-error" role="alert">{{error()}}</p>
+    }@if(conflict()){<button type="button" class="button secondary" (click)="reload()">
+      Recargar y sustituir campos</button
+    >}
+    <div class="actions">
+      <button type="submit" class="button" [disabled]="busy()||uploading()||conflict()">
+        {{busy()?'Guardando…':'Guardar publicación'}}</button
+      ><a routerLink="/vendedor/productos" class="button secondary">Cancelar</a>
+    </div>
+  </div>
+</form>
+}

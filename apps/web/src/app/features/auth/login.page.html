@@ -1,0 +1,36 @@
+<!-- Acceso a identidades existentes; no hay selector de rol ni credenciales preinsertadas. -->
+<section class="auth-panel panel">
+  <p class="eyebrow">Tu espacio en Trade-E</p>
+  <h1 tabindex="-1">Bienvenido de nuevo</h1>
+  <p class="muted">Accede con tu cuenta de demostración.</p>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="form-stack">
+    <label
+      >Correo electrónico<input
+        formControlName="email"
+        type="email"
+        autocomplete="username"
+        required
+        maxlength="254"
+        [attr.aria-invalid]="form.controls.email.touched&&form.controls.email.invalid"
+        aria-describedby="email-error" /></label
+    >@if(form.controls.email.touched&&form.controls.email.invalid){
+    <p id="email-error" class="field-error">Escribe un correo válido.</p>
+    }<label
+      >Contraseña<input
+        formControlName="password"
+        type="password"
+        autocomplete="current-password"
+        required
+        maxlength="128"
+        [attr.aria-invalid]="form.controls.password.touched&&form.controls.password.invalid"
+        aria-describedby="password-error" /></label
+    >@if(form.controls.password.touched&&form.controls.password.invalid){
+    <p id="password-error" class="field-error">Escribe la contraseña de tu cuenta.</p>
+    }@if(error()){
+    <p role="alert" class="field-error">{{error()}}</p>
+    }<button type="submit" class="button" [disabled]="busy()">
+      {{busy()?'Accediendo…':'Iniciar sesión'}}
+    </button>
+  </form>
+  <a routerLink="/catalogo" class="subtle-link">Volver al catálogo</a>
+</section>

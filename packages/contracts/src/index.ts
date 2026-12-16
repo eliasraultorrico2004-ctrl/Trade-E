@@ -4,6 +4,8 @@
  * Las validaciones de entrada y los permisos siguen siendo responsabilidad de la API.
  */
 
+export * from './catalog.js';
+
 /** Perfiles admitidos; el servidor obtiene el valor desde la sesión persistida. */
 export type UserRole = 'buyer' | 'seller' | 'admin';
 

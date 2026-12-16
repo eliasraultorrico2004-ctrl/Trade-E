@@ -9,6 +9,7 @@ erDiagram
   users ||--o| stores : posee
   users ||--o{ sessions : inicia
   stores ||--o{ products : publica
+  stores ||--o{ media_assets : conserva
   categories ||--o{ products : clasifica
   users ||--o{ orders : compra
   orders ||--|{ suborders : contiene
@@ -20,17 +21,18 @@ erDiagram
 
 La relación de una tienda por usuario se limita con unicidad. La regla de que ese usuario sea vendedor la valida la API; una clave foránea simple no verifica un perfil. La creación de pedidos exigirá al menos un subpedido y un artículo por grupo mediante su caso de uso transaccional; las claves foráneas por sí solas no obligan a crear hijos.
 
-| Tabla       | Responsabilidad y campos relevantes                                                                                                                     |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| users       | UUID como clave primaria, email normalizado único, display_name, password_hash derivado y role con valores buyer/seller/admin.                          |
-| stores      | UUID, seller_id único, nombre, ciudad, punto de retiro ficticio y active para pausar nuevas compras.                                                    |
-| categories  | Código de categoría como clave primaria y nombre único compartido.                                                                                      |
-| products    | UUID, tienda y categoría, nombre, descripción, ruta de imagen, precio en centavos BOB, stock físico, reserved y published.                              |
-| sessions    | token_hash como clave primaria, usuario asociado y vencimiento; el token original solo existe en la cookie.                                             |
-| orders      | UUID, comprador, clave de idempotencia por comprador, huella del cuerpo, moneda BOB, total en centavos y fecha.                                         |
-| suborders   | UUID, pedido y tienda únicos como combinación, copia del nombre de tienda, modalidad, preparación, contacto, ubicación o retiro y desglose de importes. |
-| order_items | UUID, subpedido, producto y tienda vinculados mediante claves compuestas; nombre y precio copiados, cantidad y total calculado.                         |
-| payments    | order_id como clave primaria, importe coincidente con el pedido, resultado único del pago y fecha de resolución.                                        |
+| Tabla        | Responsabilidad y campos relevantes                                                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| users        | UUID como clave primaria, email normalizado único, display_name, password_hash derivado y role con valores buyer/seller/admin.                          |
+| stores       | UUID, seller_id único, nombre, ciudad, punto de retiro ficticio y active para pausar nuevas compras.                                                    |
+| categories   | Código de categoría como clave primaria y nombre único compartido.                                                                                      |
+| products     | UUID, tienda y categoría, nombre, descripción, ruta de imagen, precio en centavos BOB, stock físico, reserved, published y version.                     |
+| media_assets | UUID, tienda propietaria, tipo raster, bytes de hasta 2 MiB, huella SHA-256 y fecha. La combinación tienda/huella evita copias idénticas propias.       |
+| sessions     | token_hash como clave primaria, usuario asociado y vencimiento; el token original solo existe en la cookie.                                             |
+| orders       | UUID, comprador, clave de idempotencia por comprador, huella del cuerpo, moneda BOB, total en centavos y fecha.                                         |
+| suborders    | UUID, pedido y tienda únicos como combinación, copia del nombre de tienda, modalidad, preparación, contacto, ubicación o retiro y desglose de importes. |
+| order_items  | UUID, subpedido, producto y tienda vinculados mediante claves compuestas; nombre y precio copiados, cantidad y total calculado.                         |
+| payments     | order_id como clave primaria, importe coincidente con el pedido, resultado único del pago y fecha de resolución.                                        |
 
 ## Integridad y estado
 
@@ -54,7 +56,9 @@ Las claves foráneas tienen índices de consulta con su columna inicial cubierta
 
 ## Permisos
 
-trade_e_app no es superusuario, no crea bases y no es propietario de las tablas. En esta fase puede leer usuarios, tiendas, categorías y productos, y leer, insertar o eliminar sesiones. No puede modificar catálogo ni pedidos.
+trade_e_app no es superusuario, no crea bases y no es propietario de las tablas. Puede leer usuarios, tiendas, categorías y productos, y leer, insertar o eliminar sesiones. La migración 003 concede INSERT y UPDATE de las columnas necesarias del catálogo y SELECT/INSERT en media_assets. No concede UPDATE de store_id, id o reserved, ni DELETE de productos o imágenes, ni escrituras de pedidos.
+
+La API fija la tienda desde la sesión y aplica ese propietario en cada lectura o escritura privada. PostgreSQL limita columnas, pero ese permiso de rol no distingue por sí solo a los vendedores: la separación por recurso se comprueba en la API y en sus pruebas.
 
 La lectura de password_hash está limitada al backend para comprobar acceso. Nunca se serializa hacia el navegador. El propietario conserva la administración de migraciones y cargas iniciales; su URL no se utiliza para arrancar la API.
 
@@ -69,7 +73,15 @@ No hay políticas RLS porque la conexión de base está reservada al servidor. L
 
 Las migraciones existentes no se editan después de aplicarlas. Una diferencia de checksum detiene la tarea para evitar que dos instalaciones interpreten el mismo nombre como estructuras distintas. Se utiliza un bloqueo de transacción para impedir aplicaciones simultáneas.
 
-La migración 001 crea el modelo y sus permisos iniciales; la 002 refuerza la propiedad de los artículos por tienda. No existen comandos de borrado, reinicio de datos o eliminación de clúster en las utilidades de esta fase.
+La migración 001 crea el modelo y sus permisos iniciales; la 002 refuerza la propiedad de los artículos por tienda. La 003 añade revisión de edición, búsqueda unaccent, imágenes y permisos por columna para el catálogo. No existen comandos de borrado, reinicio de datos o eliminación de clúster en las utilidades de estas fases.
+
+## Catálogo e imágenes de la fase 4
+
+La condición de UPDATE incluye versión esperada, propietario y stock suficiente para las reservas actuales. Al guardar, version aumenta en uno; los cambios posteriores de inventario comercial también deberán incrementarla. Las columnas de reserva siguen protegidas hasta implementar sus operaciones transaccionales en la fase 5.
+
+media_assets conserva bytes raster para el volumen limitado de la demostración. Su índice único por store_id y digest también cubre la clave foránea de tienda. Una imagen sin publicación visible solo se sirve al propietario mediante la API; la tabla no es un almacén público de acceso directo.
+
+Las imágenes cargadas y no guardadas en productos se conservan como borradores. La limpieza y el traslado a almacenamiento de objetos, si el volumen lo requiere, no forman parte de esta versión. No se modifica la integridad histórica de pedidos al retirar una publicación.
 
 ## Datos ficticios
 

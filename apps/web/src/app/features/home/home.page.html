@@ -6,7 +6,7 @@
     <p class="hero-description">
       Accesorios para estudiar, trabajar y crear. Distintas tiendas en un solo lugar.
     </p>
-    <a class="button" href="/diseno/prototipo.html">Explorar la demostración</a>
+    <a class="button" routerLink="/catalogo">Explorar el catálogo</a>
   </div>
   <svg viewBox="0 0 330 240" class="workspace-art" aria-hidden="true">
     <rect x="50" y="24" width="216" height="142" rx="12" fill="var(--illustration)" />
@@ -43,6 +43,7 @@
       <h3>{{ store.name }}</h3>
       <p>{{ store.city }}</p>
       <span class="badge">Tienda de demostración</span>
+      <a class="button secondary" [routerLink]="['/tiendas',store.id]">Explorar productos</a>
     </article>
     } @empty {
     <p>No hay tiendas disponibles por el momento.</p>

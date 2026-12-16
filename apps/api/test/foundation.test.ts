@@ -69,8 +69,11 @@ describe('Base técnica de Trade-E', { concurrency: false }, () => {
     const body = response.json();
     assert.equal(body.demoMode, true);
     assert.equal(body.currency, 'BOB');
-    assert.equal(body.stores.length, 3);
-    assert.equal(body.productCount, 18);
+    const expected = await owner.query(
+      'SELECT (SELECT count(*)::int FROM trade_e.stores WHERE active) AS stores,(SELECT count(*)::int FROM trade_e.products p JOIN trade_e.stores s ON s.id=p.store_id WHERE p.published AND s.active) AS products',
+    );
+    assert.equal(body.stores.length, expected.rows[0].stores);
+    assert.equal(body.productCount, expected.rows[0].products);
     assert.ok(!response.body.includes('sellerId'));
     assert.ok(!response.body.includes('password'));
   });
@@ -200,14 +203,14 @@ describe('Base técnica de Trade-E', { concurrency: false }, () => {
     );
   });
 
-  test('el rol de ejecución no es propietario y no puede alterar el catálogo en esta fase', async () => {
+  test('el rol de ejecución no es propietario y no puede alterar reservas directamente', async () => {
     const privileges = await pool.query(
-      "SELECT rolsuper,rolcreatedb,has_table_privilege(current_user,'trade_e.products','UPDATE') AS can_update FROM pg_roles WHERE rolname=current_user",
+      "SELECT rolsuper,rolcreatedb,has_column_privilege(current_user,'trade_e.products','reserved','UPDATE') AS can_update FROM pg_roles WHERE rolname=current_user",
     );
     assert.equal(privileges.rows[0].rolsuper, false);
     assert.equal(privileges.rows[0].rolcreatedb, false);
     assert.equal(privileges.rows[0].can_update, false);
-    await assert.rejects(pool.query('UPDATE trade_e.products SET price_cents=1'), {
+    await assert.rejects(pool.query('UPDATE trade_e.products SET reserved=reserved'), {
       code: '42501',
     });
   });

@@ -3,10 +3,12 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PlatformInfo } from '@trade-e/contracts';
 import { PlatformService } from '../../core/platform.service';
+import { RouterLink } from '@angular/router';
 
 /** Página de presentación; el catálogo comercial y sus operaciones pertenecen a la fase 4. */
 @Component({
   selector: 'app-home-page',
+  imports: [RouterLink],
   templateUrl: './home.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

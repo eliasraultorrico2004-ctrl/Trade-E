@@ -23,7 +23,7 @@
     "db:migrate": "node --env-file=.env scripts/database.mjs migrate",
     "db:seed": "node --env-file=.env scripts/database.mjs seed",
     "db:check": "node --env-file=.env scripts/database.mjs check",
-    "test": "npm run build:contracts && node --env-file=.env --import tsx --test apps/api/test/*.test.ts",
+    "test": "npm run build:contracts && node --env-file=.env --import tsx --test --test-concurrency=1 apps/api/test/*.test.ts",
     "lint": "eslint apps/api packages/contracts scripts && tsc --noEmit -p apps/web/tsconfig.app.json && tsc --noEmit -p apps/api/tsconfig.test.json",
     "format:check": "prettier --check .",
     "format": "prettier --write ."

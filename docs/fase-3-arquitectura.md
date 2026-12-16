@@ -2,6 +2,8 @@
 
 Estado: base técnica implementada y verificada localmente. El catálogo comercial, el carrito persistente y los casos de compra todavía pertenecen a las fases 4 a 6.
 
+Este documento registra el cierre de la fase 3. El catálogo, los permisos adicionales y la pantalla de acceso incorporados después se describen en la [fase 4](fase-4-catalogo.md); el estado actual se resume en el README.
+
 ## 1. Decisiones de arquitectura
 
 Trade-E utiliza un repositorio con espacios de trabajo npm y un backend organizado por módulos. Se mantienen una interfaz Angular, una API HTTP y una base PostgreSQL. Esta separación permite compartir contratos en TypeScript sin enviar acceso a datos o secretos al navegador.

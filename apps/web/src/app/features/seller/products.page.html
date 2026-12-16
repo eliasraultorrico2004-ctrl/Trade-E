@@ -1,0 +1,86 @@
+<!-- Vista operativa propia, con reservas visibles y acciones reversibles de publicación. -->
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">{{result()?.store?.name||'Tu tienda'}}</p>
+    <h1 tabindex="-1">Mis productos</h1>
+  </div>
+  <a routerLink="/vendedor/productos/nuevo" class="button">Nuevo producto</a>
+</section>
+<form [formGroup]="search" (ngSubmit)="applySearch()" class="search-row">
+  <label
+    >Buscar tus publicaciones<input
+      formControlName="q"
+      type="search"
+      maxlength="100"
+      placeholder="Nombre del producto" /></label
+  ><button type="submit" class="button secondary">Buscar</button>
+</form>
+@if(notice()){
+<p class="info-note" role="status">{{notice()}}</p>
+}@if(error()){
+<div class="error-message">
+  <p role="alert">{{error()}}</p>
+  <button type="button" class="button secondary" (click)="reload()">Recargar datos</button>
+</div>
+} @if(loading()){
+<p role="status" class="empty-state">Cargando publicaciones…</p>
+}@else if(result();as page){@if(!page.store.active){
+<p class="info-note">
+  Tu tienda está pausada. Puedes editar publicaciones; volverán a mostrarse cuando la tienda esté
+  activa.
+</p>
+}
+<p class="results-count">{{page.total}} {{page.total===1?'publicación':'publicaciones'}}</p>
+<div class="seller-list">
+  @for(product of page.items;track product.id){
+  <article class="seller-product">
+    <img [src]="product.imagePath" [alt]="product.name" width="100" height="80" />
+    <div class="seller-product-copy">
+      <h2>{{product.name}}</h2>
+      <p>{{product.priceCents/100|currency:'BOB':'Bs ':'1.2-2'}} · {{product.category.name}}</p>
+      <p class="muted">
+        {{product.stock}} físicas · {{product.reserved}} reservadas · {{product.available}}
+        disponibles
+      </p>
+    </div>
+    <span class="badge">{{product.published?'Publicado':'Sin publicar'}}</span>
+    <div class="actions">
+      <a class="button secondary" [routerLink]="['/vendedor/productos',product.id,'editar']"
+        >Editar</a
+      ><button
+        type="button"
+        class="button secondary"
+        [disabled]="busyId()!==null"
+        (click)="toggle(product)"
+      >
+        {{busyId()===product.id?'Guardando…':product.published?'Retirar de la venta':'Publicar'}}
+      </button>
+    </div>
+  </article>
+  }@empty{
+  <section class="empty-state">
+    <h2>No hay publicaciones con esta búsqueda</h2>
+    <p>Crea un producto o prueba otro nombre.</p>
+  </section>
+  }
+</div>
+@if(page.total>page.pageSize){
+<nav class="pagination" aria-label="Páginas de tus productos">
+  <button
+    type="button"
+    class="button secondary"
+    [disabled]="page.page<=1"
+    (click)="paginate(page.page-1)"
+  >
+    Anterior</button
+  ><span>Página {{page.page}}</span
+  ><button
+    type="button"
+    class="button secondary"
+    [disabled]="page.page*page.pageSize>=page.total"
+    (click)="paginate(page.page+1)"
+  >
+    Siguiente
+  </button>
+</nav>
+}}
