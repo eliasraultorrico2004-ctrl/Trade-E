@@ -2,6 +2,8 @@
 
 Estado: diseño inicial completado y preparado para revisión. Este documento y el [prototipo navegable](diseno/prototipo.html) especifican la interfaz; no implementan la aplicación Angular, autenticación, pagos ni persistencia del servidor.
 
+Este documento conserva el diseño inicial del prototipo. La estética actual de Angular, revisada después de fase 6 por solicitud del usuario, se documenta en [rediseño visual](rediseno-visual.md).
+
 ## 1. Objetivo y trazabilidad
 
 Convertir el [alcance de la fase 1](fase-1-alcance.md) en pantallas y recorridos comprensibles para compradores, vendedores y administradores. Las decisiones visuales son una propuesta inicial que podrá ajustarse al revisarla.

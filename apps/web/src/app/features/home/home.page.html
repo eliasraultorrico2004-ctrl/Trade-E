@@ -1,57 +1,173 @@
-<!-- Portada y tiendas procedentes de la API; las ilustraciones son decorativas y los estados se anuncian con texto. -->
-<section class="hero">
-  <div>
-    <p class="eyebrow">Tu espacio, a tu manera</p>
-    <h1 tabindex="-1">Pequeños cambios.<br />Grandes ideas.</h1>
+<!-- Portada editorial: luces decorativas en CSS, categorías conocidas, selección pública real y tiendas consultadas por separado. -->
+<section class="hero" aria-labelledby="home-title">
+  <div class="hero-glow" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="hero-inner content-width">
+    <p class="hero-kicker"><span aria-hidden="true">✦</span> Tecnología para tu día a día</p>
+    <h1 id="home-title" tabindex="-1">
+      Pequeños detalles.<br /><span>Grandes posibilidades.</span>
+    </h1>
     <p class="hero-description">
-      Accesorios para estudiar, trabajar y crear. Distintas tiendas en un solo lugar.
+      Un buen espacio cambia lo que puedes hacer.<br class="desktop-break" />
+      Descubre accesorios de distintas tiendas y encuentra tu próxima idea.
     </p>
-    <a class="button" routerLink="/catalogo">Explorar el catálogo</a>
+    <div class="hero-actions">
+      <a class="button button-white" routerLink="/catalogo"
+        >Explorar el catálogo <span aria-hidden="true">↗</span></a
+      ><a class="button button-outline" routerLink="/tiendas"
+        >Conocer las tiendas <span aria-hidden="true">→</span></a
+      >
+    </div>
+    <div class="hero-meta">
+      <span>Bolivia · Precios en Bs</span><span class="hero-meta-dot" aria-hidden="true"></span
+      ><span>Muchas tiendas. Una compra.</span>
+    </div>
   </div>
-  <svg viewBox="0 0 330 240" class="workspace-art" aria-hidden="true">
-    <rect x="50" y="24" width="216" height="142" rx="12" fill="var(--illustration)" />
-    <rect x="63" y="37" width="190" height="115" rx="5" fill="var(--surface)" />
-    <path
-      d="M158 166v28m-37 2h76M90 115l35-37 28 23 42-44 33 28"
-      stroke="currentColor"
-      stroke-width="7"
-      stroke-linecap="round"
-      fill="none"
-    />
-    <rect x="91" y="208" width="141" height="15" rx="6" fill="currentColor" opacity=".65" />
-    <path d="M9 203h304" stroke="currentColor" stroke-width="3" opacity=".35" />
-  </svg>
 </section>
-<section class="section-block" aria-labelledby="stores-title">
-  <p class="eyebrow">Conoce quién está detrás</p>
+<div class="discovery-strip">
+  <div class="content-width">
+    <span><i aria-hidden="true"></i> Tu próximo descubrimiento empieza aquí</span
+    ><a routerLink="/demostracion">Conoce la demostración <span aria-hidden="true">↗</span></a>
+  </div>
+</div>
+
+<section class="section-block content-width" aria-labelledby="categories-title">
   <div class="section-heading">
-    <h2 id="stores-title">Tiendas para descubrir</h2>
-    <span>Selección ficticia · Bolivia</span>
+    <div>
+      <p class="eyebrow">Encuentra lo que va contigo</p>
+      <h2 id="categories-title">
+        Diseña tu día.<br /><span class="text-accent">A tu manera.</span>
+      </h2>
+    </div>
+    <a class="text-link" routerLink="/catalogo"
+      >Ver todo el catálogo <span aria-hidden="true">↗</span></a
+    >
+  </div>
+  <div class="category-grid">
+    @for (category of categories; track category.id; let index = $index) {
+    <a class="category-card" routerLink="/catalogo" [queryParams]="{category:category.id}">
+      <div class="category-top">
+        <span class="category-number">0{{index+1}}</span
+        ><span class="category-arrow" aria-hidden="true">↗</span>
+      </div>
+      <app-category-icon [kind]="category.id" />
+      <h3>{{category.name}}</h3>
+      <p>{{category.description}}</p>
+    </a>
+    }
+  </div>
+</section>
+
+<section class="featured-section" aria-labelledby="featured-title">
+  <div class="content-width">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Detalles que hacen la diferencia</p>
+        <h2 id="featured-title">Tu próxima buena elección.</h2>
+      </div>
+      <a class="text-link" routerLink="/catalogo"
+        >Seguir explorando <span aria-hidden="true">↗</span></a
+      >
+    </div>
+    @if (productsLoading()) {
+    <p class="results-count" role="status">Preparando la selección…</p>
+    <div class="product-grid featured-grid" aria-hidden="true">
+      @for (placeholder of [1,2,3,4]; track placeholder) {
+      <div class="product-skeleton"></div>
+      }
+    </div>
+    } @else if (productsError()) {
+    <div class="empty-state">
+      <p role="alert">{{productsError()}}</p>
+      <button class="button secondary" type="button" (click)="loadProducts()">
+        Reintentar selección
+      </button>
+    </div>
+    } @else {
+    <div class="product-grid featured-grid">
+      @for (product of products(); track product.id) {<app-product-card [product]="product" />}
+      @empty {
+      <p class="empty-state">La selección estará disponible cuando haya publicaciones activas.</p>
+      }
+    </div>
+    }
+  </div>
+</section>
+
+<section class="experience-section" aria-labelledby="experience-title">
+  <div class="experience-layout content-width">
+    <div>
+      <p class="eyebrow">Distintas tiendas. Todo conectado.</p>
+      <h2 id="experience-title">Descubre.<br />Combina.<br /><span>Hazlo tuyo.</span></h2>
+      <a class="text-link" routerLink="/catalogo"
+        >Empieza a explorar <span aria-hidden="true">↗</span></a
+      >
+    </div>
+    <ol class="experience-steps">
+      <li>
+        <span>01</span>
+        <div>
+          <h3>Encuentra tu estilo</h3>
+          <p>Audio, periféricos, soportes y organización. Elige los detalles para tu espacio.</p>
+        </div>
+      </li>
+      <li>
+        <span>02</span>
+        <div>
+          <h3>Combina tus tiendas</h3>
+          <p>Un carrito para todas. Decide envío o retiro por cada vendedor antes de confirmar.</p>
+        </div>
+      </li>
+      <li>
+        <span>03</span>
+        <div>
+          <h3>Prueba la experiencia</h3>
+          <p>Confirma y sigue tu compra con un pago simulado. Sin cobros ni entregas reales.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section-block content-width" aria-labelledby="stores-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Conoce quién está detrás</p>
+      <h2 id="stores-title">
+        Muchas tiendas.<br /><span class="text-accent">Nuevas perspectivas.</span>
+      </h2>
+    </div>
+    <a class="text-link" routerLink="/tiendas"
+      >Conocer todas las tiendas <span aria-hidden="true">↗</span></a
+    >
   </div>
   @if (loading()) {
   <p role="status">Cargando tiendas…</p>
   } @else if (error()) {
   <div class="error-message" role="alert">
-    <p>{{ error() }}</p>
+    <p>{{error()}}</p>
     <button class="button secondary" type="button" (click)="loadInfo()">Reintentar</button>
   </div>
   } @else if (info(); as platform) {
   <div class="store-grid">
     @for (store of platform.stores; track store.id) {
     <article class="store-card">
-      <span class="store-initial" aria-hidden="true">{{ store.name.charAt(0) }}</span>
-      <h3>{{ store.name }}</h3>
-      <p>{{ store.city }}</p>
-      <span class="badge">Tienda de demostración</span>
-      <a class="button secondary" [routerLink]="['/tiendas',store.id]">Explorar productos</a>
+      <div class="store-card-top">
+        <span class="store-initial" aria-hidden="true">{{store.name.charAt(0)}}</span
+        ><span class="badge">Tienda de demostración</span>
+      </div>
+      <h3>{{store.name}}</h3>
+      <p>{{store.city}} · Bolivia</p>
+      <a class="text-link" [routerLink]="['/tiendas',store.id]"
+        >Explorar productos <span aria-hidden="true">↗</span></a
+      >
     </article>
     } @empty {
     <p>No hay tiendas disponibles por el momento.</p>
     }
   </div>
   <p class="selection-note">
-    {{ platform.productCount }} productos en la selección de prueba · Audio, periféricos, soportes y
-    organización.
+    {{platform.stores.length}} tiendas activas · {{platform.productCount}} publicaciones en la
+    selección de demostración.
   </p>
   }
 </section>

@@ -1,67 +1,123 @@
 <!-- Shell adaptable. El enlace de salto y los títulos enfocables facilitan la navegación por teclado. -->
 <a class="skip-link" href="#main-content">Saltar al contenido</a>
-<div class="demo-bar">Demostración en Bolivia · Precios en Bs · Sin cobros ni entregas reales</div>
-<header class="site-header content-width">
-  <a class="brand" routerLink="/" aria-label="Trade-E, inicio"
-    ><span aria-hidden="true">T</span>Trade-E</a
-  >
-  <nav aria-label="Navegación principal">
-    <a
-      routerLink="/"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      ariaCurrentWhenActive="page"
-      >Inicio</a
+<div class="demo-bar">
+  <div class="content-width">
+    <span><i aria-hidden="true"></i>Bolivia · Precios en Bs</span
+    ><span>Demostración · Sin cobros ni entregas reales</span>
+  </div>
+</div>
+<div class="header-shell">
+  <header class="site-header content-width" (keydown.escape)="closeMenu(true)">
+    <a class="brand" routerLink="/" aria-label="Trade-E, inicio"
+      ><svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M3 6h30v7H22v17h-8V13H3z" fill="currentColor" />
+        <path d="M26 19h7v11h-7z" fill="#fff" /></svg
+      ><span>Trade<span class="brand-accent">-E</span></span></a
     >
-    <a routerLink="/demostracion" routerLinkActive="active" ariaCurrentWhenActive="page"
-      >La demostración</a
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-controls="primary-nav"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="toggleMenu()"
     >
-    <a routerLink="/catalogo" routerLinkActive="active" ariaCurrentWhenActive="page">Catálogo</a>
-    <a
-      routerLink="/tiendas"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-      [routerLinkActiveOptions]="{ exact: true }"
-      >Tiendas</a
+      <span>{{ menuOpen() ? 'Cerrar' : 'Menú' }}</span><svg viewBox="0 0 24 24" aria-hidden="true">
+        <path [attr.d]="menuOpen() ? 'M6 6l12 12M6 18L18 6' : 'M4 7h16M4 12h16M4 17h16'" />
+      </svg>
+    </button>
+    <nav
+      id="primary-nav"
+      class="site-nav"
+      [class.is-open]="menuOpen()"
+      aria-label="Navegación principal"
+      (click)="closeMenu()"
     >
-    @if (session.user(); as user) {
-      @if (user.role === 'buyer') {
-        <a routerLink="/compras" routerLinkActive="active" ariaCurrentWhenActive="page"
-          >Mis compras</a
-        >
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        >Inicio</a
+      >
+      <a routerLink="/demostracion" routerLinkActive="active" ariaCurrentWhenActive="page"
+        >La demostración</a
+      >
+      <a routerLink="/catalogo" routerLinkActive="active" ariaCurrentWhenActive="page">Catálogo</a>
+      <a
+        routerLink="/tiendas"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+        >Tiendas</a
+      >
+      @if (session.user(); as user) {
+        @if (user.role === 'buyer') {
+          <a routerLink="/compras" routerLinkActive="active" ariaCurrentWhenActive="page"
+            >Mis compras</a
+          >
+        }
+        @if (user.role === 'seller') {
+          <a routerLink="/vendedor/pedidos" routerLinkActive="active" ariaCurrentWhenActive="page"
+            >Pedidos entrantes</a
+          >
+          <a routerLink="/vendedor/productos" routerLinkActive="active" ariaCurrentWhenActive="page"
+            >Mis productos</a
+          >
+        }
+        @if (user.role === 'admin') {
+          <a
+            routerLink="/administracion/tiendas"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            >Administración</a
+          >
+        }
+        <button class="button secondary" type="button" (click)="logout()" [disabled]="closing()">
+          {{ closing() ? 'Cerrando…' : 'Salir' }}
+        </button>
+      } @else {
+        <a class="button secondary" routerLink="/acceso">Acceder</a>
       }
-      @if (user.role === 'seller') {
-        <a routerLink="/vendedor/pedidos" routerLinkActive="active" ariaCurrentWhenActive="page"
-          >Pedidos entrantes</a
-        >
-        <a routerLink="/vendedor/productos" routerLinkActive="active" ariaCurrentWhenActive="page"
-          >Mis productos</a
-        >
-      }
-      @if (user.role === 'admin') {
-        <a
-          routerLink="/administracion/tiendas"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-          >Administración</a
-        >
-      }
-      <button class="button secondary" type="button" (click)="logout()" [disabled]="closing()">
-        {{ closing() ? 'Cerrando…' : 'Salir' }}
-      </button>
-    } @else {
-      <a class="button secondary" routerLink="/acceso">Acceder</a>
-    }
-    <a routerLink="/carrito" routerLinkActive="active" ariaCurrentWhenActive="page"
-      >Carrito ({{ cart.count() }})</a
-    >
-  </nav>
-</header>
+      <a
+        class="cart-link"
+        routerLink="/carrito"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 3h2l2 12h12l2-8H6M9 20h.01M18 20h.01" /></svg
+        >Carrito <span class="cart-count">{{ cart.count() }}</span></a
+      >
+    </nav>
+  </header>
+</div>
 @if (notice()) {
   <p class="content-width field-error" role="alert">{{ notice() }}</p>
 }
 <main id="main-content" class="content-width"><router-outlet (activate)="focusPageTitle()" /></main>
-<footer class="site-footer content-width">
-  <strong>Trade-E</strong><span>Muchas tiendas. Un espacio para descubrir.</span
-  ><span>Bolivia · BOB</span>
+<footer class="footer-shell">
+  <div class="content-width">
+    <div class="footer-top">
+      <div>
+        <p class="eyebrow">El siguiente paso es tuyo</p>
+        <h2>Haz espacio para<br /><span>nuevas ideas.</span></h2>
+      </div>
+      <a class="button" routerLink="/catalogo"
+        >Encuentra lo tuyo <span aria-hidden="true">↗</span></a
+      >
+    </div>
+    <div class="footer-links">
+      <a class="brand" routerLink="/" aria-label="Trade-E, volver al inicio"
+        >Trade<span class="brand-accent">-E</span></a
+      >
+      <p>Muchas tiendas.<br />Un espacio para descubrir.</p>
+      <nav aria-label="Navegación del pie">
+        <a routerLink="/catalogo">Catálogo</a><a routerLink="/tiendas">Tiendas</a
+        ><a routerLink="/demostracion">Sobre Trade-E</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>Hecho para explorar · Bolivia · BOB</span
+      ><span>Productos, pagos y entregas de demostración.</span>
+    </div>
+  </div>
 </footer>

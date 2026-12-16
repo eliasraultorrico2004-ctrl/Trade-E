@@ -2,6 +2,8 @@
 
 Estado: implementada sobre Angular, Fastify y PostgreSQL. Completa el registro de compradores, la preparación independiente por vendedor y la supervisión administrativa acordados en fase 1. Se mantienen pagos y entregas ficticios, sin servicios externos nuevos.
 
+La estética se actualizó después de este cierre; la referencia elegida y el sistema visual actual se describen en [rediseño visual](rediseno-visual.md).
+
 ## Funciones y perfiles
 
 | Perfil              | Resultado disponible                                                                                                                                 | Límites                                                                                                                            |

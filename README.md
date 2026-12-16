@@ -8,6 +8,8 @@ Fase 6 implementada: registro público de compradores, acceso y cierre de sesió
 
 Solo el comprador autenticado confirma y resuelve sus compras. El vendedor opera únicamente sus subpedidos pagados. Administración puede pausar tiendas, retirar publicaciones y supervisar pedidos completos, sin resolver pagos ni sustituir la preparación del vendedor. No hay cobros reales. Las reservas pendientes requieren resolución o cancelación manual, sin vencimiento automático. El prototipo archivado conserva estado local independiente.
 
+Rediseño visual aplicado antes de fase 7, tomando como referencia estética [BTO Digital España](https://btodigital.es/): portada oscura con luz azul, tipografía Manrope local, navegación móvil desplegable y superficies claras para catálogo, compra y operación. La portada incorpora accesos a las cuatro categorías y cuatro publicaciones públicas obtenidas del catálogo. Los detalles y límites están en [rediseño visual](docs/rediseno-visual.md).
+
 ## Inicio rápido en Windows
 
 Requisitos: Node.js 22 o superior para el ejecutor inicial, PostgreSQL 17 instalado, tar.exe de Windows y conexión a Internet para la primera preparación. Git ya está configurado para este repositorio.
@@ -142,6 +144,7 @@ Las pruebas de concurrencia comprueban escenarios concretos con PostgreSQL local
 - [Fase 4: catálogo y publicaciones](docs/fase-4-catalogo.md).
 - [Fase 5: carrito, compra y pago simulado](docs/fase-5-compra.md).
 - [Fase 6: usuarios y operación](docs/fase-6-operacion.md).
+- [Rediseño visual previo a fase 7](docs/rediseno-visual.md).
 - [API HTTP](docs/api.md).
 - [Modelo de datos y migraciones](database/README.md).
 - [Estándares de desarrollo en español](docs/estandares-desarrollo.md) e [instrucciones del repositorio](AGENTS.md).

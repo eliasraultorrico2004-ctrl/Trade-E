@@ -29,6 +29,7 @@ export class AppComponent {
   protected readonly cart = inject(CartService);
   protected readonly notice = signal('');
   protected readonly closing = signal(false);
+  protected readonly menuOpen = signal(false);
 
   /** Recupera la identidad de la cookie sin bloquear la navegación pública cuando la API no responde. */
   constructor() {
@@ -60,8 +61,23 @@ export class AppComponent {
 
   /** Sitúa el foco después del renderizado para anunciar el contenido de la ruta recién abierta. */
   protected focusPageTitle(): void {
+    this.menuOpen.set(false);
     afterNextRender(() => this.document.querySelector<HTMLElement>('main h1')?.focus(), {
       injector: this.injector,
     });
+  }
+
+  /** Alterna el menú compacto; aria-expanded y display mantienen sincronizado su estado accesible. */
+  protected toggleMenu(): void {
+    this.menuOpen.update((open) => !open);
+  }
+
+  /**
+   * Cierra la navegación tras elegir un destino o al pulsar Escape.
+   * @param restoreFocus Si es true, devuelve el foco al botón de menú después de cerrarlo.
+   */
+  protected closeMenu(restoreFocus = false): void {
+    this.menuOpen.set(false);
+    if (restoreFocus) this.document.querySelector<HTMLButtonElement>('.menu-toggle')?.focus();
   }
 }

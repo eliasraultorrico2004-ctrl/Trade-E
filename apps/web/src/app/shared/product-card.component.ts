@@ -15,6 +15,7 @@ import { AddToCartComponent } from './add-to-cart.component';
       class="product-image-link"
       [routerLink]="['/productos', product().id]"
       [attr.aria-label]="'Ver ' + product().name"
+      ><span class="product-category">{{ product().category.name }}</span
       ><img
         [src]="product().imagePath"
         [alt]="product().name"
@@ -35,7 +36,9 @@ import { AddToCartComponent } from './add-to-cart.component';
       }}</strong><span class="badge" [class.sold-out]="product().available === 0">{{
         product().available > 0 ? 'Disponible · ' + product().available + ' unidades' : 'Agotado'
       }}</span
-      ><a class="button secondary" [routerLink]="['/productos', product().id]">Ver producto</a>
+      ><a class="product-detail-link" [routerLink]="['/productos', product().id]"
+        >Ver producto <span aria-hidden="true">↗</span></a
+      >
       <app-add-to-cart [productId]="product().id" [available]="product().available" />
     </div>
   </article>`,
