@@ -1,0 +1,56 @@
+<!-- Registro exclusivamente de demostración. No hay aceptación de términos comerciales ni alta pública de vendedores. -->
+<section class="auth-panel panel">
+  <p class="eyebrow">Tu primera compra</p>
+  <h1 tabindex="-1">Crea tu cuenta</h1>
+  <p class="info-note">
+    Usa un nombre y correo ficticios, y una contraseña exclusiva de esta demostración. Crearás una
+    cuenta de comprador; no se envían correos ni se realizan cobros.
+  </p>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="form-stack">
+    <label
+      >Nombre de demostración<input
+        formControlName="name"
+        maxlength="100"
+        required
+        autocomplete="off"
+    /></label>
+    <label
+      >Correo electrónico<input
+        formControlName="email"
+        type="email"
+        maxlength="254"
+        required
+        autocomplete="username"
+    /></label>
+    <label
+      >Contraseña<input
+        formControlName="password"
+        type="password"
+        minlength="12"
+        maxlength="128"
+        required
+        autocomplete="new-password"
+        aria-describedby="password-hint" /></label
+    ><small id="password-hint"
+      >Entre 12 y 128 caracteres. No reutilices una contraseña personal.</small
+    >
+    <label
+      >Repetir contraseña<input
+        formControlName="confirmation"
+        type="password"
+        maxlength="128"
+        required
+        autocomplete="new-password"
+    /></label>
+    @if (error()) {
+    <p role="alert" class="field-error">{{error()}}</p>
+    }
+    <button class="button" type="submit" [disabled]="busy()">
+      {{busy() ? 'Creando cuenta…' : 'Crear cuenta de comprador'}}
+    </button>
+  </form>
+  <p>
+    ¿Ya tienes cuenta?
+    <a routerLink="/acceso" [queryParams]="{returnUrl:returnUrl}">Iniciar sesión</a>
+  </p>
+</section>

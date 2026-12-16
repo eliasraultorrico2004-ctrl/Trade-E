@@ -86,6 +86,12 @@
       ><input formControlName="published" type="checkbox" />Publicar para la venta</label
     >
     <p class="muted">Retirar una publicación conserva los pedidos anteriores.</p>
+    @if(moderated()){
+    <p class="info-note">
+      Administración retiró esta publicación. Puedes editarla, pero solo volverá a ser visible
+      cuando administración la habilite y tu tienda esté activa.
+    </p>
+    }
   </section>
   <aside class="panel form-stack">
     <h2>Imagen principal</h2>

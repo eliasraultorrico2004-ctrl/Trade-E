@@ -1,4 +1,4 @@
-/** Composición de la API modular: configuración, errores, protección de origen, sesiones y consultas públicas. No abre el puerto durante las pruebas. */
+/** Composición de la API modular: configuración, errores, origen, registro/sesiones, catálogo, compra y operación con perfiles separados. No abre el puerto durante las pruebas. */
 import Fastify, { FastifyError, FastifyInstance } from 'fastify';
 import cookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
@@ -11,6 +11,7 @@ import { registerAuthRoutes, SESSION_COOKIE } from './modules/auth/auth.routes.j
 import { registerPlatformRoutes } from './modules/platform/platform.routes.js';
 import { registerCatalogRoutes } from './modules/catalog/catalog.routes.js';
 import { registerCheckoutRoutes } from './modules/checkout/checkout.routes.js';
+import { registerOperationsRoutes } from './modules/operations/operations.routes.js';
 
 /** Dependencias explícitas para crear servidores aislados en pruebas y cerrar sus recursos. */
 export interface AppDependencies {
@@ -112,7 +113,8 @@ export async function createApp({
   registerPlatformRoutes(app, pool);
   registerCatalogRoutes(app, pool, auth);
   registerCheckoutRoutes(app, pool, auth);
-  // Estas rutas comprueban la base de permisos sin anticipar los módulos comerciales.
+  registerOperationsRoutes(app, pool, auth);
+  // Contextos mínimos de perfil, conservados junto a las rutas comerciales.
   app.get('/api/seller/context', async (request) => ({
     user: await auth.requireSession(request.cookies[SESSION_COOKIE], ['seller']),
   }));

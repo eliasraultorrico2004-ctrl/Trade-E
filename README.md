@@ -4,9 +4,9 @@ Demostración de comercio electrónico con múltiples vendedores en Bolivia. Ang
 
 ## Estado actual
 
-Fase 5 implementada: carrito de varias tiendas, entrega por vendedor, revisión, pedidos y subpedidos, reservas de inventario y pago simulado aprobado, rechazado o cancelado. Mis compras permite recuperar pagos pendientes y consultar sus detalles. Se conserva el catálogo y el panel de publicaciones de la fase 4; las compras se guardan en PostgreSQL.
+Fase 6 implementada: registro público de compradores, acceso y cierre de sesión, historial privado, preparación de subpedidos por vendedor y supervisión administrativa de tiendas, publicaciones y pedidos. Incluye el catálogo, el carrito de varias tiendas y las compras con reservas y pago simulado de las fases anteriores. Los datos se conservan en PostgreSQL.
 
-Solo el comprador autenticado puede confirmar y resolver sus compras. No hay cobros reales. El carrito no reserva; confirmar reserva todas las líneas hasta resolver o cancelar el pago, sin vencimiento automático. El registro público, la preparación por vendedor y la supervisión administrativa corresponden a la fase 6. El prototipo archivado conserva estado local independiente.
+Solo el comprador autenticado confirma y resuelve sus compras. El vendedor opera únicamente sus subpedidos pagados. Administración puede pausar tiendas, retirar publicaciones y supervisar pedidos completos, sin resolver pagos ni sustituir la preparación del vendedor. No hay cobros reales. Las reservas pendientes requieren resolución o cancelación manual, sin vencimiento automático. El prototipo archivado conserva estado local independiente.
 
 ## Inicio rápido en Windows
 
@@ -24,7 +24,10 @@ La primera orden descarga y verifica Node.js local si falta, instala dependencia
 - Interfaz: http://localhost:4200
 - Catálogo: http://localhost:4200/catalogo
 - Acceso: http://localhost:4200/acceso
+- Registro de comprador: http://localhost:4200/registro
 - Panel de vendedor: http://localhost:4200/vendedor/productos
+- Pedidos entrantes: http://localhost:4200/vendedor/pedidos
+- Administración: http://localhost:4200/administracion/tiendas
 - Carrito: http://localhost:4200/carrito
 - Compras propias: http://localhost:4200/compras
 - API: http://127.0.0.1:3000/api/health/live
@@ -79,7 +82,11 @@ Cuentas disponibles en la API: comprador@trade-e.example, admin@trade-e.example 
 
 Repetir la carga conserva las cuentas y sus contraseñas existentes. Cambiar DEMO_PASSWORD después de la primera carga no cambia las derivaciones almacenadas. El formulario Angular de acceso ya utiliza la sesión real; el acceso del prototipo archivado continúa siendo ficticio. Las cuentas vendedor1 a vendedor3 administran exclusivamente su tienda.
 
-Para actualizar una instalación anterior, ejecutar db:start y db:migrate mediante el mismo ejecutor antes de dev. No se editan migraciones ya aplicadas. La 003 habilita catálogo e imágenes; la 004 habilita compras y reservas; la 005 permite bloquear tiendas al reservar. Los contratos locales se excluyen de la precompilación de dependencias de desarrollo para evitar exportaciones antiguas en caché.
+Para actualizar una instalación anterior, ejecutar db:start y db:migrate mediante el mismo ejecutor antes de dev. No se editan migraciones ya aplicadas. La 003 habilita catálogo e imágenes; la 004 habilita compras y reservas; la 005 permite bloquear tiendas al reservar; la 006 habilita registro de compradores, revisión de tiendas y moderación. Los contratos locales se excluyen de la precompilación de dependencias de desarrollo para evitar exportaciones antiguas en caché.
+
+El registro crea únicamente compradores con sesión inmediata; no envía correos ni permite elegir rol. Usar datos ficticios y una contraseña exclusiva de demostración de 12 a 128 caracteres. Las cuentas de vendedor y administrador siguen siendo precargadas. Cada vendedor ve sus artículos y entrega, sin otras tiendas ni el importe general. El avance manual distingue envío y retiro; el comprador ve entrega parcial y completada.
+
+La retirada administrativa prevalece sobre la publicación del vendedor. Habilitarla de nuevo no publica un borrador ni reactiva una tienda pausada. Pausas y retiradas conservan pedidos y reservas aceptadas y no impiden su preparación.
 
 ## Estructura del repositorio
 
@@ -118,14 +125,14 @@ En VS Code, Ejecutar tarea ofrece desarrollar, compilar, pruebas e iniciar Postg
 
 - Compilación de contratos, API y Angular de producción correcta.
 - Análisis estático y comprobación estricta de tipos correctos.
-- Cuarenta y seis pruebas correctas: sesiones, catálogo, imágenes, conversión monetaria, carrito, pedidos, permisos, idempotencia, reservas concurrentes, reversión de una escritura fallida y pagos.
+- Sesenta y ocho pruebas correctas: base, catálogo, compra, registro concurrente, sesiones, separación de perfiles/tiendas, transiciones pagadas, moderación, revisiones concurrentes, historial y paginación.
 - Migraciones, carga y comprobación de rol limitado correctas: 5 usuarios, 3 tiendas, 4 categorías y 18 productos.
 - Comunicación HTTP mediante Angular y su proxy correcta; base disponible y prototipo accesible.
-- Revisión en navegador de carrito, recarga, acceso con retorno a entrega, compra con envío y retiro, aprobación, rechazo, cancelación e historial tras cerrar sesión.
-- Carrito, entrega, resumen, pago e historial revisados a 320 px sin desbordamiento horizontal; historial revisado también a 768 px. Sesión final de navegador sin errores de consola.
-- Auditoría npm sin avisos en la fase 3; las fases 4 y 5 no añaden dependencias. No se repitió una auditoría de dependencias en esta fase.
+- Revisión en navegador de registro desde compra conservando carrito, preparación completa por dos vendedores, entrega parcial/completada, pausa/reactivación, retirada/habilitación y supervisión de un pedido completo.
+- Registro, bandeja y detalle del vendedor, tiendas, publicaciones y pedidos administrativos revisados a 320 px sin desbordamiento horizontal; tiendas también a 768 px. Sin errores de consola en el recorrido revisado.
+- Auditoría npm sin avisos en la fase 3; las fases 4 a 6 no añaden dependencias. No se repitió una auditoría de dependencias en esta fase.
 
-Las pruebas de concurrencia comprueban escenarios concretos con PostgreSQL local, sin constituir una prueba de carga. La revisión adaptable utiliza tamaños de navegador, no dispositivos físicos. No hay pasarela bancaria ni logística real. El alcance y las limitaciones están en la documentación de la fase 5.
+Las pruebas de concurrencia comprueban escenarios concretos con PostgreSQL local, sin constituir una prueba de carga. La revisión adaptable utiliza tamaños de navegador, no dispositivos físicos. No hay verificación de correo, recuperación de contraseña, pasarela bancaria ni logística real. La validación ampliada corresponde a la fase 7. El alcance de operación está en la documentación de la fase 6.
 
 ## Documentación y convenciones
 
@@ -134,10 +141,11 @@ Las pruebas de concurrencia comprueban escenarios concretos con PostgreSQL local
 - [Fase 3: arquitectura](docs/fase-3-arquitectura.md).
 - [Fase 4: catálogo y publicaciones](docs/fase-4-catalogo.md).
 - [Fase 5: carrito, compra y pago simulado](docs/fase-5-compra.md).
+- [Fase 6: usuarios y operación](docs/fase-6-operacion.md).
 - [API HTTP](docs/api.md).
 - [Modelo de datos y migraciones](database/README.md).
 - [Estándares de desarrollo en español](docs/estandares-desarrollo.md) e [instrucciones del repositorio](AGENTS.md).
 
 Documentar propósito, contratos, reglas y decisiones junto con cada cambio. Mantener responsabilidades separadas y no incluir secretos en código, comentarios o ejemplos. Las comprobaciones deben comunicar su alcance y sus límites.
 
-El siguiente trabajo es la fase 6: registro de compradores, preparación por vendedor y supervisión administrativa.
+El siguiente trabajo es la fase 7: validación ampliada de recorridos, inventario concurrente, permisos, estados, accesibilidad y comportamiento adaptable.

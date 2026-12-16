@@ -43,6 +43,7 @@ export interface SellerProduct extends CatalogProduct {
   stock: number;
   reserved: number;
   published: boolean;
+  moderated: boolean;
   version: number;
 }
 

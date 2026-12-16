@@ -1,29 +1,41 @@
-/** Historial mínimo del comprador para recuperar reservas pendientes. La preparación por vendedor y la administración se desarrollarán en la fase 6. */
+/** Historial propio y lista administrativa de pedidos. El modo proviene de la ruta y selecciona endpoints con permisos independientes, sin almacenar contactos en navegador. */
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { OrderList } from '@trade-e/contracts';
 import { CheckoutService } from '../../core/checkout.service';
+import { OperationsService } from '../../core/operations.service';
+import { AdminNavigationComponent } from '../../shared/admin-navigation.component';
 
 /** Lista privada paginada; no guarda los contactos ni los pedidos en almacenamiento del navegador. */
 @Component({
   selector: 'app-orders-page',
-  imports: [CurrencyPipe, DatePipe, RouterLink],
+  imports: [CurrencyPipe, DatePipe, RouterLink, AdminNavigationComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @if (admin) {
+      <app-admin-navigation />
+    }
     <div class="page-heading">
       <div>
-        <p class="eyebrow">Tu cuenta</p>
-        <h1 tabindex="-1">Mis compras</h1>
+        <p class="eyebrow">{{ admin ? 'Supervisión' : 'Tu cuenta' }}</p>
+        <h1 tabindex="-1">{{ admin ? 'Pedidos generales' : 'Mis compras' }}</h1>
       </div>
       <a class="button secondary" routerLink="/catalogo">Explorar catálogo</a>
     </div>
-    <p>
-      Retoma aquí los pagos pendientes. Las reservas no caducan automáticamente; resuelve o cancela
-      las que ya no necesites.
-    </p>
+    @if (admin) {
+      <p>
+        Consulta el pedido completo y sus subpedidos. Los pagos los resuelve su comprador y la
+        preparación corresponde a cada vendedor.
+      </p>
+    } @else {
+      <p>
+        Retoma aquí los pagos pendientes. Las reservas no caducan automáticamente; resuelve o
+        cancela las que ya no necesites.
+      </p>
+    }
     @if (loading()) {
       <p role="status">Cargando compras…</p>
     }
@@ -40,13 +52,27 @@ import { CheckoutService } from '../../core/checkout.service';
           </p>
           <h2>Compra {{ order.id.slice(0, 8) }}</h2>
           <p class="price">{{ order.totalCents / 100 | currency: 'BOB' : 'Bs ' : '1.2-2' }}</p>
-          <a class="button" [routerLink]="['/compras', order.id]">{{
-            order.paymentStatus === 'pending' ? 'Resolver pago simulado' : 'Ver compra'
-          }}</a>
+          <a
+            class="button"
+            [routerLink]="[admin ? '/administracion/pedidos' : '/compras', order.id]"
+            >{{
+              admin
+                ? 'Supervisar pedido'
+                : order.paymentStatus === 'pending'
+                  ? 'Resolver pago simulado'
+                  : 'Ver compra'
+            }}</a
+          >
         </article>
       } @empty {
         <p class="empty-state">
-          {{ page() === 1 ? 'Todavía no tienes compras.' : 'No hay compras en esta página.' }}
+          {{
+            admin
+              ? 'No hay pedidos en esta página.'
+              : page() === 1
+                ? 'Todavía no tienes compras.'
+                : 'No hay compras en esta página.'
+          }}
         </p>
       }
       <nav class="actions" aria-label="Páginas de compras">
@@ -76,6 +102,8 @@ import { CheckoutService } from '../../core/checkout.service';
 })
 export class OrdersPage {
   private readonly api = inject(CheckoutService);
+  private readonly operations = inject(OperationsService);
+  protected readonly admin = inject(ActivatedRoute).snapshot.data['admin'] === true;
   private readonly destroyRef = inject(DestroyRef);
   protected readonly data = signal<OrderList | null>(null);
   protected readonly page = signal(1);
@@ -92,8 +120,7 @@ export class OrdersPage {
     this.loading.set(true);
     this.error.set('');
     this.data.set(null);
-    this.api
-      .orders(page)
+    (this.admin ? this.operations.orders(page) : this.api.orders(page))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (list) => {

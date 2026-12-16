@@ -70,7 +70,7 @@ describe('Base técnica de Trade-E', { concurrency: false }, () => {
     assert.equal(body.demoMode, true);
     assert.equal(body.currency, 'BOB');
     const expected = await owner.query(
-      'SELECT (SELECT count(*)::int FROM trade_e.stores WHERE active) AS stores,(SELECT count(*)::int FROM trade_e.products p JOIN trade_e.stores s ON s.id=p.store_id WHERE p.published AND s.active) AS products',
+      'SELECT (SELECT count(*)::int FROM trade_e.stores WHERE active) AS stores,(SELECT count(*)::int FROM trade_e.products p JOIN trade_e.stores s ON s.id=p.store_id WHERE p.published AND NOT p.moderated AND s.active) AS products',
     );
     assert.equal(body.stores.length, expected.rows[0].stores);
     assert.equal(body.productCount, expected.rows[0].products);

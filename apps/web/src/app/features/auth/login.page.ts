@@ -5,6 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SessionService } from '../../core/session.service';
+import { authDestination } from '../../core/auth-navigation';
 
 /** Formulario compartido que habilita el trabajo de vendedor sin permitir seleccionar un rol en el navegador. */
 @Component({
@@ -24,6 +25,7 @@ export class LoginPage {
   });
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
 
   /** Envía credenciales una sola vez; admite retornos internos conocidos y conserva los permisos de cada perfil. */
   protected submit(): void {
@@ -41,22 +43,7 @@ export class LoginPage {
         next: (user) => {
           this.form.controls.password.reset();
           this.busy.set(false);
-          const requested = this.route.snapshot.queryParamMap.get('returnUrl');
-          const buyerReturn =
-            requested === '/compra' ||
-            requested === '/compras' ||
-            /^\/compras\/[a-f0-9-]{36}$/.test(requested ?? '');
-          const target =
-            user.role === 'seller'
-              ? requested?.startsWith('/vendedor/productos')
-                ? requested
-                : '/vendedor/productos'
-              : user.role === 'buyer' && buyerReturn
-                ? requested!
-                : requested?.startsWith('/vendedor/') || buyerReturn
-                  ? '/sin-permiso'
-                  : '/catalogo';
-          void this.router.navigateByUrl(target);
+          void this.router.navigateByUrl(authDestination(user.role, this.returnUrl));
         },
         error: (error: HttpErrorResponse) => {
           this.form.controls.password.reset();

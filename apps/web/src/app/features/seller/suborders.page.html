@@ -1,0 +1,65 @@
+<!-- Solo resúmenes propios: no se muestra el total general ni datos de otras tiendas. -->
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Tu tienda</p>
+    <h1 tabindex="-1">Pedidos entrantes</h1>
+  </div>
+  <a class="button secondary" routerLink="/vendedor/productos">Mis productos</a>
+</div>
+<p>
+  Puedes gestionar tus subpedidos incluso si la tienda está pausada. La preparación requiere pago
+  aprobado y avanza un paso por vez.
+</p>
+<form [formGroup]="filter" (ngSubmit)="search()" class="search-row">
+  <label
+    >Estado de preparación<select formControlName="status">
+      <option value="">Todos</option>
+      @for (entry of statuses; track entry[0]) {
+      <option [value]="entry[0]">{{entry[1]}}</option>
+      }
+    </select></label
+  ><button class="button secondary" type="submit">Filtrar subpedidos</button>
+</form>
+@if (error()) {
+<p role="alert" class="error-message">{{error()}}</p>
+<button class="button secondary" type="button" (click)="reload()">Reintentar</button>} @if
+(loading()) {
+<p role="status">Cargando subpedidos…</p>
+} @if (result(); as data) {
+<p>{{data.total}} subpedido(s)</p>
+@for (sub of data.items; track sub.id) {
+<article class="panel checkout-store">
+  <p>
+    {{sub.createdAt | date:'dd/MM/yyyy HH:mm'}} · {{sub.delivery === 'ship' ? 'Envío' : 'Retiro'}}
+  </p>
+  <h2>Subpedido {{sub.id.slice(0,8)}}</h2>
+  <p>
+    {{labels[sub.status]}} · {{sub.paymentStatus === 'approved' ? 'Pago aprobado' :
+    sub.paymentStatus === 'pending' ? 'Pago pendiente' : sub.paymentStatus === 'rejected' ? 'Pago
+    rechazado' : 'Pago cancelado'}}
+  </p>
+  <p class="price">{{sub.totalCents/100 | currency:'BOB':'Bs ':'1.2-2'}}</p>
+  <a class="button" [routerLink]="['/vendedor/pedidos',sub.id]">Ver subpedido</a>
+</article>
+} @empty {
+<p class="empty-state">No hay subpedidos con este filtro.</p>
+}
+<nav class="pagination" aria-label="Páginas de subpedidos">
+  <button
+    class="button secondary"
+    type="button"
+    [disabled]="data.page<=1"
+    (click)="paginate(data.page-1)"
+  >
+    Anterior</button
+  ><span>Página {{data.page}}</span
+  ><button
+    class="button secondary"
+    type="button"
+    [disabled]="data.page*data.pageSize>=data.total"
+    (click)="paginate(data.page+1)"
+  >
+    Siguiente
+  </button>
+</nav>
+}

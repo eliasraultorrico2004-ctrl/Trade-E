@@ -1,6 +1,6 @@
 /** Autenticación y autorización centralizadas. Conserva tokens fuera del contrato público y obtiene roles de PostgreSQL. */
-import { createHash, randomBytes } from 'node:crypto';
-import { LoginRequest, SessionUser, UserRole } from '@trade-e/contracts';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { LoginRequest, RegisterRequest, SessionUser, UserRole } from '@trade-e/contracts';
 import { ApiFailure } from '../../core/failure.js';
 import { AuthRepository } from './auth.repository.js';
 import { hashPassword, verifyPassword } from './password.js';
@@ -20,6 +20,35 @@ export class AuthService {
 
   /** @param repository Persistencia de credenciales y sesiones. */
   constructor(private readonly repository: AuthRepository) {}
+
+  /**
+   * Registra solo compradores y entrega una sesión nueva, sin cambiar perfiles existentes.
+   * @param input Nombre ficticio, correo y contraseña de 12–128 caracteres validados por esquema.
+   * @returns Identidad pública y material privado para establecer la cookie.
+   * @throws ApiFailure 400 para nombre vacío o 409 si ya existe el correo.
+   */
+  async register(input: RegisterRequest): Promise<NewSession> {
+    const name = input.name.trim();
+    if (!name) throw new ApiFailure(400, 'INVALID_NAME', 'Escribe un nombre de demostración.');
+    if (input.password.length < 12 || input.password.length > 128)
+      throw new ApiFailure(
+        400,
+        'INVALID_PASSWORD',
+        'La contraseña debe tener entre 12 y 128 caracteres.',
+      );
+    const user: SessionUser = {
+      id: randomUUID(),
+      name,
+      email: input.email.trim().toLowerCase(),
+      role: 'buyer',
+      storeId: null,
+    };
+    const passwordHash = await hashPassword(input.password);
+    const token = randomBytes(32).toString('base64url');
+    const expiresAt = new Date(Date.now() + SESSION_SECONDS * 1000);
+    await this.repository.registerBuyer(user, passwordHash, this.tokenHash(token), expiresAt);
+    return { user, token, expiresAt };
+  }
 
   /**
    * Valida credenciales y crea una sesión revocable con vencimiento fijo.

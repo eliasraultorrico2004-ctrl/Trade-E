@@ -1,6 +1,8 @@
 /** Persistencia de identidades y sesiones con consultas parametrizadas. No decide permisos ni expone hashes al frontend. */
 import { Pool } from 'pg';
 import { SessionUser } from '@trade-e/contracts';
+import { withTransaction } from '../../core/database.js';
+import { ApiFailure } from '../../core/failure.js';
 
 /** Identidad interna que añade la derivación de contraseña solo durante el acceso. */
 export interface CredentialRecord extends SessionUser {
@@ -11,6 +13,38 @@ export interface CredentialRecord extends SessionUser {
 export class AuthRepository {
   /** @param pool Conexiones de ejecución sin propiedad ni privilegios de administración. */
   constructor(private readonly pool: Pool) {}
+
+  /**
+   * Crea comprador y sesión de forma indivisible; role usa el valor buyer de SQL.
+   * @param user Identidad nueva con UUID generado en servidor.
+   * @param passwordHash Derivación scrypt realizada fuera de la transacción.
+   * @param tokenHash Única representación persistida del token opaco.
+   * @param expiresAt Vencimiento fijo de sesión.
+   * @throws ApiFailure 409 si el correo normalizado ya está registrado, incluso en una carrera de registro.
+   */
+  async registerBuyer(
+    user: SessionUser,
+    passwordHash: string,
+    tokenHash: string,
+    expiresAt: Date,
+  ): Promise<void> {
+    await withTransaction(this.pool, async (client) => {
+      const result = await client.query(
+        'INSERT INTO trade_e.users(id,email,display_name,password_hash) VALUES($1,$2,$3,$4) ON CONFLICT(email) DO NOTHING RETURNING id',
+        [user.id, user.email, user.name, passwordHash],
+      );
+      if (!result.rowCount)
+        throw new ApiFailure(
+          409,
+          'EMAIL_REGISTERED',
+          'Este correo ya está registrado. Inicia sesión con esa cuenta.',
+        );
+      await client.query(
+        'INSERT INTO trade_e.sessions(token_hash,user_id,expires_at) VALUES($1,$2,$3)',
+        [tokenHash, user.id, expiresAt],
+      );
+    });
+  }
 
   /**
    * Busca una identidad normalizada, incluyendo su tienda aunque esté pausada.

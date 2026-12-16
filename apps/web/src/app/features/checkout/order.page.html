@@ -1,6 +1,9 @@
 <!-- Instantáneas históricas sin imágenes privadas: retirar una publicación no modifica el detalle de una compra. -->
-<a class="back-link" routerLink="/compras">← Mis compras</a>
-<h1 tabindex="-1">Detalle de compra</h1>
+@if (admin) {<app-admin-navigation />}
+<a class="back-link" [routerLink]="admin ? '/administracion/pedidos' : '/compras'"
+  >{{admin ? '← Pedidos generales' : '← Mis compras'}}</a
+>
+<h1 tabindex="-1">{{admin ? 'Supervisar pedido' : 'Detalle de compra'}}</h1>
 @if (loading()) {
 <p role="status">Consultando pedido…</p>
 } @if (error()) {
@@ -16,7 +19,11 @@
   <p class="price">{{o.totalCents/100 | currency:'BOB':'Bs ':'1.2-2'}}</p>
   <p>Un pedido general · {{o.suborders.length}} subpedido(s) · Un pago simulado</p>
 </section>
-@if (o.paymentStatus === 'pending') {
+@if (o.paymentStatus === 'pending') { @if (admin) {
+<p class="info-note">
+  Pago pendiente. Solo el comprador propietario puede resolverlo o cancelar su compra.
+</p>
+} @else {
 <section class="panel simulated-payment" aria-labelledby="payment-title">
   <div>
     <p class="eyebrow">Solo demostración</p>
@@ -56,7 +63,7 @@
   <p role="status">Resolviendo pago…</p>
   }
 </section>
-} @else {
+} } @else {
 <p class="info-note">
   {{o.paymentStatus === 'approved' ? 'Pago simulado aprobado. No se realizó ningún cobro real.' :
   o.paymentStatus === 'rejected' ? 'Pago simulado rechazado. Se liberaron las unidades; puedes
@@ -65,29 +72,5 @@
 </p>
 <a class="button secondary" routerLink="/catalogo">Volver al catálogo</a>
 } @for (sub of o.suborders; track sub.id) {
-<section class="panel checkout-store">
-  <h2>{{sub.storeName}}</h2>
-  <p>{{labels[sub.status]}}</p>
-  @for (item of sub.items; track item.productId) {
-  <div class="summary-line">
-    <p>
-      {{item.quantity}} × {{item.name}}<br /><small
-        >{{item.priceCents/100 | currency:'BOB':'Bs ':'1.2-2'}} por unidad</small
-      >
-    </p>
-    <strong>{{item.totalCents/100 | currency:'BOB':'Bs ':'1.2-2'}}</strong>
-  </div>
-  }
-  <p>Contacto: {{sub.contactName}}</p>
-  @if (sub.delivery === 'ship') {
-  <p>Envío de prueba: {{sub.city}} · {{sub.address}} · {{sub.contactPhone}}</p>
-  } @else {
-  <p>Retiro de prueba: {{sub.pickupPoint}}</p>
-  }
-  <p>Entrega: {{sub.deliveryFeeCents/100 | currency:'BOB':'Bs ':'1.2-2'}}</p>
-  <p class="summary-line">
-    <span>Total de esta tienda</span
-    ><strong>{{sub.totalCents/100 | currency:'BOB':'Bs ':'1.2-2'}}</strong>
-  </p>
-</section>
+<app-suborder-detail [suborder]="sub" />
 } }

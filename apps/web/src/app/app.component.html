@@ -31,8 +31,19 @@
         >
       }
       @if (user.role === 'seller') {
+        <a routerLink="/vendedor/pedidos" routerLinkActive="active" ariaCurrentWhenActive="page"
+          >Pedidos entrantes</a
+        >
         <a routerLink="/vendedor/productos" routerLinkActive="active" ariaCurrentWhenActive="page"
           >Mis productos</a
+        >
+      }
+      @if (user.role === 'admin') {
+        <a
+          routerLink="/administracion/tiendas"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >Administración</a
         >
       }
       <button class="button secondary" type="button" (click)="logout()" [disabled]="closing()">

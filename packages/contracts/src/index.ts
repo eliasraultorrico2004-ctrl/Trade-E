@@ -6,6 +6,7 @@
 
 export * from './catalog.js';
 export * from './checkout.js';
+export * from './operations.js';
 
 /** Perfiles admitidos; el servidor obtiene el valor desde la sesión persistida. */
 export type UserRole = 'buyer' | 'seller' | 'admin';

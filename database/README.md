@@ -24,9 +24,9 @@ La relación de una tienda por usuario se limita con unicidad. La regla de que e
 | Tabla        | Responsabilidad y campos relevantes                                                                                                                     |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | users        | UUID como clave primaria, email normalizado único, display_name, password_hash derivado y role con valores buyer/seller/admin.                          |
-| stores       | UUID, seller_id único, nombre, ciudad, punto de retiro ficticio y active para pausar nuevas compras.                                                    |
+| stores       | UUID, seller_id único, nombre, ciudad, retiro ficticio, active para pausar compras y version para cambios administrativos.                              |
 | categories   | Código de categoría como clave primaria y nombre único compartido.                                                                                      |
-| products     | UUID, tienda y categoría, nombre, descripción, ruta de imagen, precio en centavos BOB, stock físico, reserved, published y version.                     |
+| products     | UUID, tienda/categoría, nombre, descripción, imagen, precio en centavos BOB, stock físico, reserved, published, moderated y version.                    |
 | media_assets | UUID, tienda propietaria, tipo raster, bytes de hasta 2 MiB, huella SHA-256 y fecha. La combinación tienda/huella evita copias idénticas propias.       |
 | sessions     | token_hash como clave primaria, usuario asociado y vencimiento; el token original solo existe en la cookie.                                             |
 | orders       | UUID, comprador, clave de idempotencia por comprador, huella del cuerpo, moneda BOB, total en centavos y fecha.                                         |
@@ -42,7 +42,7 @@ La relación de una tienda por usuario se limita con unicidad. La regla de que e
 - La combinación de pedido y tienda evita subpedidos repetidos. La clave por comprador evita reutilizar la idempotencia para crear duplicados.
 - Las claves compuestas de la migración 002 impiden asociar un producto con un subpedido de otra tienda.
 - El pago referencia la combinación de identificador e importe del pedido, por lo que PostgreSQL rechaza un importe distinto.
-- Las modalidades de entrega restringen los datos requeridos, los cargos ficticios y los estados compatibles. La API controla la propiedad y la resolución única del pago; las transiciones posteriores de preparación corresponden a la fase 6.
+- Las modalidades de entrega restringen datos, cargos ficticios y estados compatibles. La API controla propiedad, resolución única de pago y pasos de preparación por tienda/modalidad.
 - Los pedidos guardan copias de datos comerciales; retirar una publicación no borra el historial. Las referencias comerciales usan ON DELETE RESTRICT.
 - No hay triggers ni procedimientos almacenados. Las sumas entre tablas, las reservas y las resoluciones pertenecen al repositorio transaccional de compra de la fase 5.
 
@@ -60,7 +60,9 @@ La 004 añade orders_buyer_created_idx (buyer_id, created_at DESC, id DESC) para
 
 trade_e_app no es superusuario, no crea bases y no es propietario de las tablas. Puede leer usuarios, tiendas, categorías y productos, y leer, insertar o eliminar sesiones. La 003 concede INSERT y UPDATE de columnas de catálogo y SELECT/INSERT en media_assets. La 004 agrega SELECT/INSERT de pedidos, subpedidos, artículos y pagos, UPDATE de reserved, UPDATE de status/resolved_at de pagos y UPDATE de status de subpedidos. No concede UPDATE de propiedad o identidades, ni DELETE de productos, imágenes o compras. Los contactos y precios históricos no tienen permisos de actualización.
 
-La 005 concede UPDATE únicamente de stores.active porque PostgreSQL exige permiso UPDATE sobre alguna columna para tomar FOR SHARE. La reserva solo bloquea la tienda; ninguna ruta de fase 5 permite cambiar active. La autorización de una futura operación de pausa deberá ser administrativa.
+La 005 concede UPDATE únicamente de stores.active porque PostgreSQL exige permiso UPDATE sobre alguna columna para tomar FOR SHARE. La reserva solo bloquea la tienda. La fase 6 expone cambios de active exclusivamente al administrador.
+
+La 006 habilita el registro con INSERT únicamente de users.id/email/display_name/password_hash y fija role por defecto a buyer. El backend no recibe permiso de insertar o actualizar role. Añade stores.version con UPDATE para la activación administrativa optimista y products.moderated con UPDATE para retiradas independientes de published. La API restringe esas acciones a admin; el vendedor no puede enviar moderated en ProductWrite/ProductUpdate.
 
 La API fija la tienda desde la sesión y aplica ese propietario en cada lectura o escritura privada. PostgreSQL limita columnas, pero ese permiso de rol no distingue por sí solo a los vendedores: la separación por recurso se comprueba en la API y en sus pruebas.
 
@@ -77,7 +79,7 @@ No hay políticas RLS porque la conexión de base está reservada al servidor. L
 
 Las migraciones existentes no se editan después de aplicarlas. Una diferencia de checksum detiene la tarea para evitar que dos instalaciones interpreten el mismo nombre como estructuras distintas. Se utiliza un bloqueo de transacción para impedir aplicaciones simultáneas.
 
-La 001 crea el modelo y sus permisos iniciales; la 002 refuerza la propiedad de artículos por tienda; la 003 añade catálogo e imágenes; la 004 habilita compras e índice de historial; la 005 habilita el bloqueo de tiendas al reservar. No existen comandos de borrado, reinicio de datos o eliminación de clúster en las utilidades de estas fases.
+La 001 crea el modelo y sus permisos iniciales; la 002 refuerza la propiedad de artículos por tienda; la 003 añade catálogo e imágenes; la 004 habilita compras e índice de historial; la 005 habilita el bloqueo de tiendas al reservar; la 006 habilita registro y moderación con revisión de tiendas. No existen comandos de borrado, reinicio de datos o eliminación de clúster en las utilidades de estas fases.
 
 ## Catálogo e imágenes de la fase 4
 
@@ -93,7 +95,17 @@ La creación obtiene un bloqueo asesor por comprador/clave, consulta idempotenci
 
 El historial almacena nombres y precios copiados sin modificarlos por una edición posterior del catálogo. Aprobación disminuye stock y reserved; rechazo/cancelación solo disminuye reserved. Repetir una resolución idéntica conserva fecha y contadores. Las reservas no caducan automáticamente. El estado general se calcula desde pago y estados de subpedidos; no se guarda un estado general redundante.
 
-## Datos ficticios iniciales
+## Registro, preparación y moderación de fase 6
+
+El registro deriva contraseña fuera de la transacción y crea comprador/sesión juntos; el conflicto de email no modifica la identidad existente. La unicidad normalizada resuelve registros concurrentes. Solo se guarda el hash del token de sesión y la derivación scrypt de contraseña.
+
+stores.version comienza en uno y aumenta al activar/pausar con la versión esperada. La escritura bloquea la tienda y coordina con FOR SHARE de una compra concurrente. products.moderated comienza en false y prevalece sobre published: una edición propia no lo cambia. La retirada/restauración incrementa products.version y compite con edición e inventario; si la revisión cambia, la API devuelve 409. El catálogo público y la cotización exigen NOT moderated, además de publicación y actividad.
+
+La preparación exige tienda de sesión y pago approved. Una transacción bloquea primero el pago con FOR SHARE y después el subpedido propio con FOR UPDATE, en el mismo orden relativo que la resolución de pago. Comprueba el paso inmediato de la modalidad y actualiza solo suborders.status. No escribe artículos, importes, contactos o inventario. Repetir un mismo avance no salta otra etapa. El índice existente suborders_store_status_idx cubre tienda/estado; no se añaden tablas de historial de transiciones ni nuevas relaciones.
+
+Las lecturas de vendedor solo seleccionan su subpedido; la supervisión administrativa permite consultar el pedido completo. La actividad de tienda y la moderación restringen compras nuevas, no pagos/reservas aceptadas o preparación. El estado general se sigue derivando de pago/subpedidos y muestra entrega parcial o completada al avanzar.
+
+## Datos ficticios iniciales y cuentas registradas
 
 Tres tiendas: Andes Studio, Nexo Digital y Mesa Norte. Cuatro categorías y seis productos por tienda, con un producto agotado para comprobar el estado vacío de disponibilidad. Los importes provienen de la selección ficticia de la fase 2 y no son precios de mercado.
 

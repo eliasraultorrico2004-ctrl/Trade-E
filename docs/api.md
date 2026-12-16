@@ -1,6 +1,6 @@
 # API HTTP de Trade-E
 
-Origen directo local: http://127.0.0.1:3000. Desde Angular se utiliza /api bajo http://localhost:4200 mediante proxy. Incluye sesiones, catálogo, publicaciones y las compras con pago simulado de la fase 5.
+Origen directo local: http://127.0.0.1:3000. Desde Angular se utiliza /api bajo http://localhost:4200 mediante proxy. Incluye registro/sesiones, catálogo, compra simulada y operación de vendedor/administrador hasta la fase 6.
 
 ## Convenciones
 
@@ -129,3 +129,30 @@ fingerprint compara condiciones visibles de cotización: cantidades, nombres, pr
 La idempotencia es por comprador: mismo UUID y cuerpo normalizado recuperan el mismo pedido incluso resuelto; distinto cuerpo devuelve 409. Se normalizan UUID, orden de líneas/entregas y espacios exteriores de contactos. La resolución afecta al pedido completo, nunca por tienda. No hay cobros, QR bancarios, vencimiento automático, cancelación posterior a aprobación ni reinicio de pagos rechazados; se inicia una compra nueva.
 
 El detalle del bloqueo, el inventario y la recuperación del navegador están en [fase 5](fase-5-compra.md). El rol SQL de ejecución sirve exclusivamente al backend; sus nuevos permisos no son acceso directo para compradores o vendedores.
+
+## Registro y operación de fase 6
+
+| Método y ruta                            | Acceso y entrada                                                         | Respuesta y efectos                                                                                                                                                 |
+| ---------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST /api/auth/register                  | Público y Origin permitido; name, email y password.                      | 201 con SessionResponse y cookie HttpOnly. Crea comprador y sesión atómicamente; 400 por validación, 409 EMAIL_REGISTERED y 429 por límite de 5 intentos/IP/minuto. |
+| GET /api/seller/suborders                | Vendedor; page opcional y status opcional.                               | 200 OperationPage de SellerSuborderSummary propios; veinte por página, más recientes primero. Sin contactos, importe general o subpedidos de otras tiendas.         |
+| GET /api/seller/suborders/:id            | Vendedor de la tienda del subpedido; UUID.                               | 200 SellerSuborder con sus artículos, importes y contacto histórico, paymentStatus y nextStatus. 404 también para subpedido ajeno.                                  |
+| PATCH /api/seller/suborders/:id/status   | Vendedor dueño; expectedStatus y nextStatus.                             | 200 con SellerSuborder avanzado o repetición del mismo paso. 400 INVALID_TRANSITION; 409 PAYMENT_NOT_APPROVED o SUBORDER_CHANGED. No altera inventario ni pagos.    |
+| GET /api/admin/stores                    | Administrador; page opcional.                                            | 200 OperationPage de AdminStore: id, name, city, pickupPoint, active y version. Incluye pausadas; sin identidad de vendedor.                                        |
+| PATCH /api/admin/stores/:id/activation   | Administrador; active booleano y expectedVersion entero.                 | 200 con AdminStore y revisión incrementada. 404 si no existe; 409 RESOURCE_CHANGED si la revisión quedó antigua. Conserva pedidos anteriores.                       |
+| GET /api/admin/products                  | Administrador; page, store UUID y q de hasta 100 caracteres, opcionales. | 200 OperationPage de AdminProduct, incluidos borradores y retirados. Búsqueda literal por nombre sin tildes, con filtro de tienda.                                  |
+| PATCH /api/admin/products/:id/moderation | Administrador; moderated booleano y expectedVersion entero.              | 200 AdminProduct y revisión incrementada. 404/409 por recurso/revisión. No cambia published, stock, reservas o copias históricas.                                   |
+| GET /api/admin/orders                    | Administrador; page opcional.                                            | 200 OrderList general sin contactos; hasta veinte por página y nextPage o null.                                                                                     |
+| GET /api/admin/orders/:id                | Administrador; UUID.                                                     | 200 OrderDetails completo de supervisión; 404 inexistente. No otorga capacidad de resolver pago o preparar en nombre de otro perfil.                                |
+
+Las rutas privadas exigen sesión vigente (401) y su perfil exacto (403). Los cuerpos/query adicionales se rechazan con 400; las mutaciones requieren Origin y JSON. page admite de 1 a 99999 y expectedVersion de 1 a 2147483646. OperationPage contiene items, total, page y pageSize=20; OrderList mantiene su contrato previo. La paginación por desplazamiento puede moverse si se insertan datos entre páginas.
+
+Registro admite nombre no vacío tras trim de hasta 100 caracteres, correo válido de hasta 254 normalizado a minúsculas y contraseña de 12 a 128 caracteres. La confirmación de contraseña se comprueba solo en Angular; no se envía al servidor. La contraseña no se recorta, no se registra ni se devuelve. Se deriva con scrypt antes de abrir la transacción. El rol buyer se impone en API y como valor predeterminado SQL; el rol de ejecución no puede insertar role. No hay registro público de vendedores/administradores, verificación de correo ni recuperación de contraseña.
+
+status/expectedStatus/nextStatus utilizan los valores FulfillmentStatus del contrato compartido. Solo un pago approved habilita los avances: ship sigue ready_to_prepare → preparing → shipped → delivered; pickup sigue ready_to_prepare → preparing → ready_for_pickup → picked_up. No se admiten saltos, retrocesos ni estados de otra modalidad. Repetir el mismo par esperado/siguiente devuelve el estado existente si coincide con ese siguiente; si ya avanzó más, devuelve 409. Un pago pending, rejected o cancelled impide preparar. Una tienda pausada conserva acceso a sus pedidos aceptados.
+
+SellerSuborderSummary contiene id, orderId, createdAt, delivery, status, paymentStatus, totalCents propio y nextStatus (o null). SellerSuborder añade los campos históricos de Suborder, sin buyerId, importe general ni otras tiendas. AdminProduct contiene id, name, storeId, storeName, priceCents, stock, reserved, published, moderated y version. La ficha propia SellerProduct también incorpora moderated de solo lectura para explicar la retirada al vendedor; ProductWrite/ProductUpdate no lo aceptan.
+
+La visibilidad pública ahora exige published=true, moderated=false y tienda activa. La regla se aplica a listados, fichas, conteos, imágenes públicas, cotización y reserva. El propietario sigue pudiendo leer sus borradores/imágenes. Restaurar moderated=false respeta published y active; no los modifica. Una retirada posterior a reservar no invalida el pago ni los subpedidos históricos.
+
+Las acciones de supervisión no sustituyen los endpoints privados del comprador o vendedor. Las lecturas generales son métodos administrativos explícitos de CheckoutRepository; sus rutas exigen admin antes de llamarlos. Los detalles de implementación y validación están en [fase 6](fase-6-operacion.md).

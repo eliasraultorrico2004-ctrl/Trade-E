@@ -15,7 +15,7 @@ export function registerPlatformRoutes(app: FastifyInstance, pool: Pool): void {
       'SELECT id,name,city FROM trade_e.stores WHERE active ORDER BY name',
     );
     const count = await pool.query<{ count: number }>(
-      'SELECT count(*)::int AS count FROM trade_e.products p JOIN trade_e.stores s ON s.id = p.store_id WHERE p.published AND s.active',
+      'SELECT count(*)::int AS count FROM trade_e.products p JOIN trade_e.stores s ON s.id = p.store_id WHERE p.published AND NOT p.moderated AND s.active',
     );
     return {
       name: 'Trade-E',

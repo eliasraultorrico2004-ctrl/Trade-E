@@ -26,11 +26,12 @@ interface InventoryRow {
   stock: number;
   reserved: number;
   published: boolean;
+  moderated: boolean;
   active: boolean;
   store_name: string;
   pickup_point: string;
 }
-const inventorySql = `SELECT p.id,p.store_id,p.name,p.price_cents,p.stock,p.reserved,p.published,s.active,s.name AS store_name,s.pickup_point
+const inventorySql = `SELECT p.id,p.store_id,p.name,p.price_cents,p.stock,p.reserved,p.published,p.moderated,s.active,s.name AS store_name,s.pickup_point
  FROM trade_e.products p JOIN trade_e.stores s ON s.id=p.store_id WHERE p.id=ANY($1::uuid[]) ORDER BY p.id`;
 // Una sola sentencia da una instantánea consistente del pago y todos sus detalles.
 const detailSql = `SELECT o.id,o.created_at AS "createdAt",o.currency,o.total_cents AS "totalCents",
@@ -40,7 +41,7 @@ const detailSql = `SELECT o.id,o.created_at AS "createdAt",o.currency,o.total_ce
  'subtotalCents',s.subtotal_cents,'deliveryFeeCents',s.delivery_fee_cents,'totalCents',s.total_cents,
  'items',(SELECT json_agg(json_build_object('productId',i.product_id,'name',i.product_name,'priceCents',i.unit_price_cents,'quantity',i.quantity,'totalCents',i.total_cents) ORDER BY i.product_id)
  FROM trade_e.order_items i WHERE i.suborder_id=s.id)) ORDER BY s.store_id) FROM trade_e.suborders s WHERE s.order_id=o.id) AS suborders
- FROM trade_e.orders o JOIN trade_e.payments pay ON pay.order_id=o.id WHERE o.id=$1 AND o.buyer_id=$2`;
+ FROM trade_e.orders o JOIN trade_e.payments pay ON pay.order_id=o.id WHERE o.id=$1 AND ($2::uuid IS NULL OR o.buyer_id=$2)`;
 
 /** Compras privadas por identidad; el comprador procede siempre de la sesión, nunca del cuerpo HTTP. */
 export class CheckoutRepository {
@@ -68,7 +69,9 @@ export class CheckoutRepository {
     const stores: CartQuote['stores'] = [];
     const unavailable: string[] = [];
     for (const item of items) {
-      const p = rows.find((p) => p.id === item.productId && p.published && p.active);
+      const p = rows.find(
+        (p) => p.id === item.productId && p.published && !p.moderated && p.active,
+      );
       if (!p) {
         unavailable.push(item.productId);
         continue;
@@ -235,6 +238,20 @@ export class CheckoutRepository {
     buyerId: string,
     connection: Pool | PoolClient = this.pool,
   ): Promise<OrderDetails> {
+    return this.readDetail(id, buyerId, connection);
+  }
+
+  /** @param id Pedido general para supervisión. @returns Detalle completo de solo lectura; solo debe llamarse tras exigir perfil administrador en la ruta. */
+  async inspect(id: string): Promise<OrderDetails> {
+    return this.readDetail(id, null, this.pool);
+  }
+
+  /** Lectura común; null se reserva a inspect, nunca procede de un identificador de comprador del cuerpo HTTP. */
+  private async readDetail(
+    id: string,
+    buyerId: string | null,
+    connection: Pool | PoolClient,
+  ): Promise<OrderDetails> {
     const result = await connection.query<OrderDetails>(detailSql, [id, buyerId]);
     const order = result.rows[0];
     if (!order) throw new ApiFailure(404, 'NOT_FOUND', 'El pedido no está disponible.');
@@ -249,6 +266,16 @@ export class CheckoutRepository {
 
   /** @param buyerId Identidad autenticada. @param page Página desde uno. @returns Hasta veinte compras; nunca contactos ni compras ajenas. */
   async list(buyerId: string, page: number): Promise<OrderList> {
+    return this.readList(buyerId, page);
+  }
+
+  /** @param page Página administrativa. @returns Pedidos generales sin contactos; requiere administrador en la ruta invocadora. */
+  async inspectList(page: number): Promise<OrderList> {
+    return this.readList(null, page);
+  }
+
+  /** Comparte paginación y cálculo de estado, conservando el filtro obligatorio en las entradas de comprador. */
+  private async readList(buyerId: string | null, page: number): Promise<OrderList> {
     const result = await this.pool.query<{
       id: string;
       createdAt: string;
@@ -258,7 +285,7 @@ export class CheckoutRepository {
     }>(
       `SELECT o.id,o.created_at AS "createdAt",o.total_cents AS "totalCents",p.status AS "paymentStatus",
       ARRAY(SELECT s.status::text FROM trade_e.suborders s WHERE s.order_id=o.id) AS states
-      FROM trade_e.orders o JOIN trade_e.payments p ON p.order_id=o.id WHERE o.buyer_id=$1 ORDER BY o.created_at DESC,o.id DESC LIMIT 21 OFFSET $2`,
+      FROM trade_e.orders o JOIN trade_e.payments p ON p.order_id=o.id WHERE ($1::uuid IS NULL OR o.buyer_id=$1) ORDER BY o.created_at DESC,o.id DESC LIMIT 21 OFFSET $2`,
       [buyerId, (page - 1) * 20],
     );
     return {

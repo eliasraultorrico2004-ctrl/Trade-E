@@ -65,6 +65,7 @@ export class ProductEditorPage {
   protected readonly id = signal<string | null>(null);
   protected readonly version = signal(1);
   protected readonly reserved = signal(0);
+  protected readonly moderated = signal(false);
   protected readonly loading = signal(true);
   protected readonly loaded = signal(false);
   protected readonly busy = signal(false);
@@ -123,6 +124,7 @@ export class ProductEditorPage {
         this.categories.set(data.options.categories);
         const product = data.product;
         this.reserved.set(product?.reserved ?? 0);
+        this.moderated.set(product?.moderated ?? false);
         this.version.set(product?.version ?? 1);
         this.form.setValue(
           {

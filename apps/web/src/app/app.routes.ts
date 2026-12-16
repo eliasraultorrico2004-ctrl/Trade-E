@@ -1,10 +1,58 @@
-/** Rutas implementadas: catálogo, edición de vendedor y compra con pago ficticio. Las guardas no sustituyen los permisos del servidor. */
+/** Rutas implementadas de catálogo, registro, compra y operación por vendedor/administrador. Las guardas no sustituyen los permisos del servidor. */
 import { Routes } from '@angular/router';
 import { sellerGuard } from './core/seller.guard';
 import { buyerGuard } from './core/buyer.guard';
+import { adminGuard } from './core/admin.guard';
 
 /** Carga diferida de páginas para mantener independientes sus responsabilidades. */
 export const routes: Routes = [
+  {
+    path: 'registro',
+    title: 'Crear cuenta · Trade-E',
+    loadComponent: () => import('./features/auth/register.page').then((m) => m.RegisterPage),
+  },
+  {
+    path: 'vendedor/pedidos',
+    title: 'Pedidos entrantes · Trade-E',
+    canActivate: [sellerGuard],
+    loadComponent: () =>
+      import('./features/seller/suborders.page').then((m) => m.SellerSubordersPage),
+  },
+  {
+    path: 'vendedor/pedidos/:suborderId',
+    title: 'Preparar subpedido · Trade-E',
+    canActivate: [sellerGuard],
+    loadComponent: () =>
+      import('./features/seller/suborder.page').then((m) => m.SellerSuborderPage),
+  },
+  {
+    path: 'administracion/tiendas',
+    title: 'Administrar tiendas · Trade-E',
+    canActivate: [adminGuard],
+    data: { view: 'stores' },
+    loadComponent: () => import('./features/admin/catalog.page').then((m) => m.AdminCatalogPage),
+  },
+  {
+    path: 'administracion/productos',
+    title: 'Moderar publicaciones · Trade-E',
+    canActivate: [adminGuard],
+    data: { view: 'products' },
+    loadComponent: () => import('./features/admin/catalog.page').then((m) => m.AdminCatalogPage),
+  },
+  {
+    path: 'administracion/pedidos',
+    title: 'Pedidos generales · Trade-E',
+    canActivate: [adminGuard],
+    data: { admin: true },
+    loadComponent: () => import('./features/checkout/orders.page').then((m) => m.OrdersPage),
+  },
+  {
+    path: 'administracion/pedidos/:orderId',
+    title: 'Supervisar pedido · Trade-E',
+    canActivate: [adminGuard],
+    data: { admin: true },
+    loadComponent: () => import('./features/checkout/order.page').then((m) => m.OrderPage),
+  },
   {
     path: 'carrito',
     title: 'Carrito · Trade-E',

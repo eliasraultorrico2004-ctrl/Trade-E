@@ -32,5 +32,9 @@
       {{busy()?'Accediendo…':'Iniciar sesión'}}
     </button>
   </form>
+  <p>
+    ¿Aún no tienes cuenta?
+    <a routerLink="/registro" [queryParams]="{returnUrl:returnUrl}">Crear cuenta de comprador</a>
+  </p>
   <a routerLink="/catalogo" class="subtle-link">Volver al catálogo</a>
 </section>

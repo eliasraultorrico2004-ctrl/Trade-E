@@ -26,8 +26,8 @@
 <p role="status" class="empty-state">Cargando publicaciones…</p>
 }@else if(result();as page){@if(!page.store.active){
 <p class="info-note">
-  Tu tienda está pausada. Puedes editar publicaciones; volverán a mostrarse cuando la tienda esté
-  activa.
+  Tu tienda está pausada. Puedes editar publicaciones; solo se mostrarán las publicadas y
+  habilitadas por administración cuando la tienda esté activa.
 </p>
 }
 <p class="results-count">{{page.total}} {{page.total===1?'publicación':'publicaciones'}}</p>
@@ -43,7 +43,10 @@
         disponibles
       </p>
     </div>
-    <span class="badge">{{product.published?'Publicado':'Sin publicar'}}</span>
+    <span class="badge"
+      >{{product.moderated ? 'Retirada por administración' : product.published?'Publicado':'Sin
+      publicar'}}</span
+    >
     <div class="actions">
       <a class="button secondary" [routerLink]="['/vendedor/productos',product.id,'editar']"
         >Editar</a

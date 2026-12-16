@@ -29,7 +29,7 @@ export interface SearchCriteria {
 const PUBLIC_COLUMNS = `p.id,p.name,p.description,p.image_path AS "imagePath",p.price_cents AS "priceCents",(p.stock-p.reserved) AS available,
   json_build_object('id',c.id,'name',c.name) AS category,
   json_build_object('id',s.id,'name',s.name,'city',s.city) AS store`;
-const PRIVATE_COLUMNS = `${PUBLIC_COLUMNS},p.stock,p.reserved,p.published,p.version`;
+const PRIVATE_COLUMNS = `${PUBLIC_COLUMNS},p.stock,p.reserved,p.published,p.moderated,p.version`;
 const JOINS =
   'FROM trade_e.products p JOIN trade_e.stores s ON s.id=p.store_id JOIN trade_e.categories c ON c.id=p.category_id';
 
@@ -57,7 +57,7 @@ export class CatalogRepository {
       return `$${values.length}`;
     };
     if (ownerStore) conditions.push(`p.store_id=${bind(ownerStore)}::uuid`);
-    else conditions.push('p.published', 's.active');
+    else conditions.push('p.published', 'NOT p.moderated', 's.active');
     if (criteria.q)
       conditions.push(
         `strpos(lower(trade_e.unaccent(p.name)),lower(trade_e.unaccent(${bind(criteria.q)}::text)))>0`,
@@ -109,7 +109,7 @@ export class CatalogRepository {
    */
   async publicStore(id: string): Promise<StoreDetails | null> {
     const result = await this.pool.query<StoreDetails>(
-      `SELECT s.id,s.name,s.city,s.pickup_point AS "pickupPoint",count(p.id)::int AS "productCount" FROM trade_e.stores s LEFT JOIN trade_e.products p ON p.store_id=s.id AND p.published WHERE s.id=$1 AND s.active GROUP BY s.id`,
+      `SELECT s.id,s.name,s.city,s.pickup_point AS "pickupPoint",count(p.id)::int AS "productCount" FROM trade_e.stores s LEFT JOIN trade_e.products p ON p.store_id=s.id AND p.published AND NOT p.moderated WHERE s.id=$1 AND s.active GROUP BY s.id`,
       [id],
     );
     return result.rows[0] ?? null;
@@ -146,7 +146,7 @@ export class CatalogRepository {
     connection: Pool | PoolClient = this.pool,
   ): Promise<CatalogProduct | SellerProduct | null> {
     const result = await connection.query<CatalogProduct | SellerProduct>(
-      `SELECT ${storeId ? PRIVATE_COLUMNS : PUBLIC_COLUMNS} ${JOINS} WHERE p.id=$1 AND ${storeId ? 'p.store_id=$2' : 'p.published AND s.active'}`,
+      `SELECT ${storeId ? PRIVATE_COLUMNS : PUBLIC_COLUMNS} ${JOINS} WHERE p.id=$1 AND ${storeId ? 'p.store_id=$2' : 'p.published AND NOT p.moderated AND s.active'}`,
       [id, ...(storeId ? [storeId] : [])],
     );
     return result.rows[0] ?? null;
@@ -283,7 +283,7 @@ export class CatalogRepository {
     ownerStore: string | null,
   ): Promise<{ contentType: string; bytes: Buffer } | null> {
     const result = await this.pool.query<{ contentType: string; bytes: Buffer }>(
-      `SELECT a.content_type AS "contentType",a.bytes FROM trade_e.media_assets a WHERE a.id=$1 AND (a.store_id=$2::uuid OR EXISTS(SELECT 1 FROM trade_e.products p JOIN trade_e.stores s ON s.id=p.store_id WHERE p.image_path='/api/media/'||a.id::text AND p.published AND s.active))`,
+      `SELECT a.content_type AS "contentType",a.bytes FROM trade_e.media_assets a WHERE a.id=$1 AND (a.store_id=$2::uuid OR EXISTS(SELECT 1 FROM trade_e.products p JOIN trade_e.stores s ON s.id=p.store_id WHERE p.image_path='/api/media/'||a.id::text AND p.published AND NOT p.moderated AND s.active))`,
       [id, ownerStore],
     );
     return result.rows[0] ?? null;

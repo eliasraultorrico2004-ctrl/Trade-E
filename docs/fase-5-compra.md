@@ -2,6 +2,8 @@
 
 Estado: implementada y verificada localmente en Angular, Fastify y PostgreSQL. Esta fase convierte el recorrido de compra del prototipo en operaciones persistidas. No se realizan cobros ni entregas reales.
 
+Este documento registra el cierre de fase 5. El registro, los avances de vendedor y la supervisión incorporados después se describen en [fase 6](fase-6-operacion.md); el README resume el estado actual.
+
 ## Funciones disponibles
 
 - Añadir desde catálogo o ficha, cambiar cantidades y quitar productos. Carrito público persistido con referencias y cantidades, agrupado por tienda.

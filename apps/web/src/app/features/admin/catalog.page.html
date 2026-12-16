@@ -1,0 +1,110 @@
+<!-- Supervisión sin edición de cuentas o pagos. Los cambios son reversibles y se aplican con revisión explícita. -->
+<app-admin-navigation />
+<p class="eyebrow">Supervisión de demostración</p>
+<h1 tabindex="-1">{{productView ? 'Moderar publicaciones' : 'Administrar tiendas'}}</h1>
+<p class="info-note">
+  {{productView ? 'Una retirada administrativa impide nuevas compras aunque el vendedor republique.
+  Habilitarla vuelve a respetar la publicación del vendedor y la actividad de la tienda.' : 'Pausar
+  oculta la tienda e impide nuevas compras. Sus reservas y pedidos aceptados siguen siendo
+  gestionables por el vendedor.'}}
+</p>
+@if (productView) {
+<form [formGroup]="searchForm" (ngSubmit)="search()" class="search-row">
+  <label>Buscar publicación<input formControlName="q" maxlength="100" type="search" /></label
+  ><button class="button secondary" type="submit">Buscar</button>
+</form>
+@if (filteredStore()) {
+<p>Filtrado por tienda. <a routerLink="/administracion/productos">Ver todas las tiendas</a></p>
+}} @if (notice()) {
+<p class="info-note" role="status">{{notice()}}</p>
+} @if (error()) {
+<p class="error-message" role="alert">{{error()}}</p>
+<button class="button secondary" type="button" [disabled]="busyId()!==null" (click)="reload()">
+  Recargar datos</button
+>} @if (loading()) {
+<p role="status">Cargando supervisión…</p>
+} @if (stores(); as data) {
+<p>{{data.total}} tienda(s)</p>
+@for (store of data.items; track store.id) {
+<article class="panel checkout-store">
+  <h2>{{store.name}}</h2>
+  <p>{{store.city}} · {{store.active ? 'Activa' : 'Pausada'}}</p>
+  <p>{{store.pickupPoint}}</p>
+  <div class="actions">
+    <a
+      class="button secondary"
+      routerLink="/administracion/productos"
+      [queryParams]="{store:store.id}"
+      >Ver publicaciones</a
+    ><button class="button" type="button" [disabled]="busyId()!==null" (click)="activate(store)">
+      {{busyId()===store.id ? 'Guardando…' : store.active ? 'Pausar tienda' : 'Activar tienda'}}
+    </button>
+  </div>
+</article>
+} @empty {
+<p class="empty-state">No hay tiendas en esta página.</p>
+}
+<nav class="pagination" aria-label="Páginas de tiendas">
+  <button
+    class="button secondary"
+    type="button"
+    [disabled]="data.page<=1 || busyId()!==null"
+    (click)="paginate(data.page-1)"
+  >
+    Anterior</button
+  ><span>Página {{data.page}}</span
+  ><button
+    class="button secondary"
+    type="button"
+    [disabled]="data.page*data.pageSize>=data.total || busyId()!==null"
+    (click)="paginate(data.page+1)"
+  >
+    Siguiente
+  </button>
+</nav>
+} @if (products(); as data) {
+<p>{{data.total}} publicación(es)</p>
+@for (product of data.items; track product.id) {
+<article class="panel checkout-store">
+  <p>{{product.storeName}}</p>
+  <h2>{{product.name}}</h2>
+  <p>
+    {{product.priceCents/100 | currency:'BOB':'Bs ':'1.2-2'}} · {{product.stock}} físicas ·
+    {{product.reserved}} reservadas
+  </p>
+  <p>
+    {{product.moderated ? 'Retirada por administración' : product.published ? 'Publicada por
+    vendedor' : 'Sin publicar por vendedor'}}
+  </p>
+  <button
+    class="button secondary"
+    type="button"
+    [disabled]="busyId()!==null"
+    (click)="moderate(product)"
+  >
+    {{busyId()===product.id ? 'Guardando…' : product.moderated ? 'Habilitar publicación' : 'Retirar
+    publicación'}}
+  </button>
+</article>
+} @empty {
+<p class="empty-state">No hay publicaciones con esta búsqueda.</p>
+}
+<nav class="pagination" aria-label="Páginas de publicaciones">
+  <button
+    class="button secondary"
+    type="button"
+    [disabled]="data.page<=1 || busyId()!==null"
+    (click)="paginate(data.page-1)"
+  >
+    Anterior</button
+  ><span>Página {{data.page}}</span
+  ><button
+    class="button secondary"
+    type="button"
+    [disabled]="data.page*data.pageSize>=data.total || busyId()!==null"
+    (click)="paginate(data.page+1)"
+  >
+    Siguiente
+  </button>
+</nav>
+}

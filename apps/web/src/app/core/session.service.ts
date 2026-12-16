@@ -2,7 +2,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { catchError, map, Observable, of, tap, throwError } from 'rxjs';
-import { LoginRequest, SessionResponse, SessionUser } from '@trade-e/contracts';
+import { LoginRequest, RegisterRequest, SessionResponse, SessionUser } from '@trade-e/contracts';
 
 /** Sesión pública obtenida siempre desde la API; los errores de red no se confunden con una denegación de acceso. */
 @Injectable({ providedIn: 'root' })
@@ -31,6 +31,13 @@ export class SessionService {
    */
   login(input: LoginRequest): Observable<SessionUser> {
     return this.http.post<SessionResponse>('/api/auth/login', input).pipe(
+      map((response) => response.user),
+      tap((user) => this.identity.set(user)),
+    );
+  }
+  /** @param input Datos transitorios de una cuenta compradora de demostración. @returns Identidad con sesión creada en servidor; nunca se persiste la contraseña en Angular. */
+  register(input: RegisterRequest): Observable<SessionUser> {
+    return this.http.post<SessionResponse>('/api/auth/register', input).pipe(
       map((response) => response.user),
       tap((user) => this.identity.set(user)),
     );
