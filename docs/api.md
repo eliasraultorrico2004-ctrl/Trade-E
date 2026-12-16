@@ -1,6 +1,6 @@
 # API HTTP de Trade-E
 
-Origen directo local: http://127.0.0.1:3000. Desde Angular se utiliza /api bajo http://localhost:4200 mediante proxy. Incluye la base de sesiones y el catálogo de la fase 4. La creación de pedidos y los pagos simulados se incorporarán en la fase 5.
+Origen directo local: http://127.0.0.1:3000. Desde Angular se utiliza /api bajo http://localhost:4200 mediante proxy. Incluye sesiones, catálogo, publicaciones y las compras con pago simulado de la fase 5.
 
 ## Convenciones
 
@@ -103,6 +103,29 @@ La cookie se llama trade_e_session, dura ocho horas y utiliza HttpOnly, SameSite
 
 El acceso deriva la contraseña antes de escribir una sesión. El cierre elimina una sesión por su hash y puede repetirse. La información pública utiliza consultas parametrizadas o SQL fijo sin datos de usuario.
 
-El helper withTransaction reserva una conexión del pool, abre BEGIN, confirma COMMIT cuando el callback finaliza y revierte ROLLBACK si falla. Su comportamiento de reversión está probado, pero todavía no se usa para crear compras.
+El helper withTransaction reserva una conexión del pool, abre BEGIN, confirma COMMIT cuando el callback finaliza y revierte ROLLBACK si falla. Lo utilizan el catálogo y las operaciones de reserva y resolución de pagos. Una prueba provoca un fallo después de escribir detalles y reservas para comprobar que no queda un pedido parcial.
 
 Los esquemas HTTP siguen el enfoque de [validación de Fastify](https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/). La documentación detallada de nuevas rutas deberá añadirse al implementar cada módulo.
+
+## Carrito, pedidos y pago simulado
+
+| Método y ruta                    | Acceso y entrada                                                 | Respuesta y efectos                                                                                                                                                                    |
+| -------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST /api/cart/quote             | Público; `{items:[{productId,quantity}]}`. Origin obligatorio.   | 200 con stores, unavailable, fingerprint y subtotalCents. Agrupa precios, disponibilidad y punto de retiro; no reserva. Retirados/inexistentes devuelven solo su UUID en unavailable.  |
+| POST /api/orders                 | Comprador; idempotencyKey UUID, items, fingerprint y deliveries. | 201 con OrderDetails, también para confirmación idéntica repetida. Reserva todo y crea pedido, subpedidos y pago pending. 409 CART_CHANGED, INSUFFICIENT_STOCK o IDEMPOTENCY_CONFLICT. |
+| GET /api/orders?page=1           | Comprador; página opcional desde 1 hasta 99999.                  | 200 con items y nextPage o null. Hasta 20 compras propias por fecha e identificador descendentes, sin contactos.                                                                       |
+| GET /api/orders/:id              | Comprador dueño; UUID.                                           | 200 con id, createdAt, currency BOB, totalCents, paymentStatus, resolvedAt, status general y suborders históricos. 404 también para compras ajenas.                                    |
+| GET /api/orders/confirmation/:id | Comprador dueño; UUID de idempotencia.                           | 200 con el pedido de esa confirmación; 404 si no existe para ese comprador. Recupera respuestas perdidas.                                                                              |
+| POST /api/orders/:id/payment     | Comprador dueño; `{decision:"approved"}`, rejected o cancelled.  | 200 con pedido actualizado. Aprobación consume stock y libera reserva; rechazo/cancelación solo libera. Misma decisión final idempotente; otra devuelve 409 PAYMENT_RESOLVED.          |
+
+Las rutas privadas devuelven 401 sin sesión y 403 para vendedor/administrador. No aceptan buyerId, propietario, precios ni propiedades adicionales. Los UUID de tienda relacionan entregas con tiendas efectivas del carrito; no otorgan permisos. Los contratos completos están en packages/contracts/src/checkout.ts.
+
+Límites: 1–50 productos distintos, cantidades enteras 1–99 y total máximo 1.000.000.000 centavos (Bs 10.000.000), incluyendo entrega. Confirmación admite hasta 64 KiB; las demás rutas conservan el límite general de 16 KiB. Duplicados, entrega inválida e importe excesivo devuelven 400. Debe existir exactamente una entrega por tienda efectiva.
+
+DeliveryChoice contiene storeId, method (ship o pickup), contactName, contactPhone, city y address. El contacto admite hasta 100 caracteres y no puede quedar vacío tras trim. ship exige teléfono de 7–20 caracteres (dígitos, espacios, paréntesis, guiones y + inicial opcional), dirección no vacía de hasta 250 caracteres y ciudad La Paz, Cochabamba o Santa Cruz de la Sierra. Cada envío cuesta 1500 centavos por tienda. pickup exige contactPhone, city y address como cadenas vacías: el servidor copia el punto de retiro y aplica tarifa cero.
+
+fingerprint compara condiciones visibles de cotización: cantidades, nombres, precios, tienda y retiro. No es una firma de autorización ni fija precios elegidos por el navegador. La API vuelve a leer el catálogo con bloqueo y recalcula todo. La disponibilidad se comprueba por separado para tolerar cambios que aún permitan las unidades pedidas.
+
+La idempotencia es por comprador: mismo UUID y cuerpo normalizado recuperan el mismo pedido incluso resuelto; distinto cuerpo devuelve 409. Se normalizan UUID, orden de líneas/entregas y espacios exteriores de contactos. La resolución afecta al pedido completo, nunca por tienda. No hay cobros, QR bancarios, vencimiento automático, cancelación posterior a aprobación ni reinicio de pagos rechazados; se inicia una compra nueva.
+
+El detalle del bloqueo, el inventario y la recuperación del navegador están en [fase 5](fase-5-compra.md). El rol SQL de ejecución sirve exclusivamente al backend; sus nuevos permisos no son acceso directo para compradores o vendedores.

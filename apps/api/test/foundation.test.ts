@@ -203,14 +203,15 @@ describe('Base técnica de Trade-E', { concurrency: false }, () => {
     );
   });
 
-  test('el rol de ejecución no es propietario y no puede alterar reservas directamente', async () => {
+  test('el rol de ejecución puede reservar pero no cambiar propiedad ni borrar productos', async () => {
     const privileges = await pool.query(
-      "SELECT rolsuper,rolcreatedb,has_column_privilege(current_user,'trade_e.products','reserved','UPDATE') AS can_update FROM pg_roles WHERE rolname=current_user",
+      "SELECT rolsuper,rolcreatedb,has_column_privilege(current_user,'trade_e.products','reserved','UPDATE') AS can_update,has_column_privilege(current_user,'trade_e.products','store_id','UPDATE') AS can_reassign FROM pg_roles WHERE rolname=current_user",
     );
     assert.equal(privileges.rows[0].rolsuper, false);
     assert.equal(privileges.rows[0].rolcreatedb, false);
-    assert.equal(privileges.rows[0].can_update, false);
-    await assert.rejects(pool.query('UPDATE trade_e.products SET reserved=reserved'), {
+    assert.equal(privileges.rows[0].can_update, true);
+    assert.equal(privileges.rows[0].can_reassign, false);
+    await assert.rejects(pool.query('DELETE FROM trade_e.products WHERE false'), {
       code: '42501',
     });
   });

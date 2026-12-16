@@ -1,0 +1,100 @@
+<!-- Formulario privado sin almacenamiento local de contactos. El resumen ofrece un envío explícito antes de crear el pedido pendiente. -->
+<a class="back-link" routerLink="/carrito">← Volver al carrito</a>
+<p class="eyebrow">Compra de demostración · {{reviewing() ? '2. Revisión' : '1. Entrega'}}</p>
+<h1 tabindex="-1">{{reviewing() ? 'Revisa tu compra' : 'Una entrega por tienda'}}</h1>
+<p class="info-note">
+  Pago simulado: no se realiza ningún cobro. Usa datos ficticios. Las entregas y los puntos de
+  retiro también son de demostración.
+</p>
+@if (loading()) {
+<p role="status">Comprobando tu compra…</p>
+} @if (error()) {
+<p role="alert" class="error-message">{{error()}}</p>
+<a routerLink="/compras">Consultar Mis compras</a> } @if (quote(); as q) { @if (!reviewing()) {
+<form [formGroup]="form" (ngSubmit)="review()">
+  <div formArrayName="deliveries">
+    @for (store of q.stores; track store.storeId; let index = $index) {
+    <fieldset class="panel checkout-store" [formGroupName]="index">
+      <legend>{{store.name}}</legend>
+      <p>Retiro gratuito: {{store.pickupPoint}}</p>
+      <label [for]="'method-'+index">Forma de entrega</label
+      ><select [id]="'method-'+index" formControlName="method">
+        <option value="pickup">Retiro gratuito</option>
+        <option value="ship">Envío de prueba · Bs 15</option>
+      </select>
+      <label [for]="'contact-'+index">Nombre de contacto</label
+      ><input
+        [id]="'contact-'+index"
+        formControlName="contactName"
+        maxlength="100"
+        autocomplete="off"
+        required
+      />
+      @if (deliveries.at(index).controls.method.value === 'ship') {
+      <label [for]="'phone-'+index">Teléfono</label
+      ><input
+        [id]="'phone-'+index"
+        formControlName="contactPhone"
+        maxlength="20"
+        type="tel"
+        autocomplete="off"
+        required
+      />
+      <label [for]="'city-'+index">Ciudad</label
+      ><select [id]="'city-'+index" formControlName="city">
+        @for (city of cities; track city) {
+        <option [value]="city">{{city}}</option>
+        }
+      </select>
+      <label [for]="'address-'+index">Dirección ficticia</label
+      ><input
+        [id]="'address-'+index"
+        formControlName="address"
+        maxlength="250"
+        autocomplete="off"
+        required
+      />
+      }
+    </fieldset>
+    }
+  </div>
+  <button class="button" type="submit">Revisar compra</button>
+</form>
+} @else { @for (store of q.stores; track store.storeId; let index = $index) {
+<section class="panel checkout-store">
+  <h2>{{store.name}}</h2>
+  @for (item of store.items; track item.productId) {
+  <p class="summary-line">
+    <span>{{item.quantity}} × {{item.name}}</span
+    ><strong>{{item.priceCents*item.quantity/100 | currency:'BOB':'Bs ':'1.2-2'}}</strong>
+  </p>
+  } @if (choices()[index]; as choice) {
+  <p>Contacto: {{choice.contactName}}</p>
+  @if (choice.method === 'ship') {
+  <p>Envío: {{choice.city}} · {{choice.address}} · {{choice.contactPhone}}</p>
+  <p>Entrega: Bs 15,00</p>
+  } @else {
+  <p>Retiro: {{store.pickupPoint}} · Sin costo</p>
+  } }
+</section>
+}
+<div class="panel checkout-total">
+  <p>Total <strong class="price">{{total()/100 | currency:'BOB':'Bs ':'1.2-2'}}</strong></p>
+  <p>
+    Confirmar reservará las unidades hasta resolver o cancelar el pago. La reserva no caduca
+    automáticamente en esta demostración.
+  </p>
+  <div class="actions">
+    <button
+      class="button secondary"
+      type="button"
+      (click)="edit()"
+      [disabled]="busy() || uncertain()"
+    >
+      Editar entrega</button
+    ><button class="button" type="button" (click)="confirm()" [disabled]="busy()">
+      {{busy() ? 'Confirmando…' : uncertain() ? 'Reintentar confirmación' : 'Confirmar y reservar'}}
+    </button>
+  </div>
+</div>
+} }

@@ -25,7 +25,7 @@ export class LoginPage {
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
 
-  /** Envía credenciales una sola vez y admite únicamente retornos internos al panel de productos. */
+  /** Envía credenciales una sola vez; admite retornos internos conocidos y conserva los permisos de cada perfil. */
   protected submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -42,14 +42,20 @@ export class LoginPage {
           this.form.controls.password.reset();
           this.busy.set(false);
           const requested = this.route.snapshot.queryParamMap.get('returnUrl');
+          const buyerReturn =
+            requested === '/compra' ||
+            requested === '/compras' ||
+            /^\/compras\/[a-f0-9-]{36}$/.test(requested ?? '');
           const target =
             user.role === 'seller'
               ? requested?.startsWith('/vendedor/productos')
                 ? requested
                 : '/vendedor/productos'
-              : requested?.startsWith('/vendedor/')
-                ? '/sin-permiso'
-                : '/catalogo';
+              : user.role === 'buyer' && buyerReturn
+                ? requested!
+                : requested?.startsWith('/vendedor/') || buyerReturn
+                  ? '/sin-permiso'
+                  : '/catalogo';
           void this.router.navigateByUrl(target);
         },
         error: (error: HttpErrorResponse) => {

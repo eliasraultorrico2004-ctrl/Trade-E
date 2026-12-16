@@ -25,6 +25,11 @@
       >Tiendas</a
     >
     @if (session.user(); as user) {
+      @if (user.role === 'buyer') {
+        <a routerLink="/compras" routerLinkActive="active" ariaCurrentWhenActive="page"
+          >Mis compras</a
+        >
+      }
       @if (user.role === 'seller') {
         <a routerLink="/vendedor/productos" routerLinkActive="active" ariaCurrentWhenActive="page"
           >Mis productos</a
@@ -36,6 +41,9 @@
     } @else {
       <a class="button secondary" routerLink="/acceso">Acceder</a>
     }
+    <a routerLink="/carrito" routerLinkActive="active" ariaCurrentWhenActive="page"
+      >Carrito ({{ cart.count() }})</a
+    >
   </nav>
 </header>
 @if (notice()) {

@@ -12,6 +12,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
 import { SessionService } from './core/session.service';
+import { CartService } from './core/cart.service';
 
 /** Shell público: ofrece navegación real y restaura el foco del título al cambiar de página. */
 @Component({
@@ -25,6 +26,7 @@ export class AppComponent {
   private readonly injector = inject(Injector);
   private readonly router = inject(Router);
   protected readonly session = inject(SessionService);
+  protected readonly cart = inject(CartService);
   protected readonly notice = signal('');
   protected readonly closing = signal(false);
 

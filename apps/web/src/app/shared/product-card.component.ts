@@ -3,11 +3,12 @@ import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CatalogProduct } from '@trade-e/contracts';
+import { AddToCartComponent } from './add-to-cart.component';
 
-/** Presentación sin estado de compra. Recibe una ficha pública y no modifica el inventario. */
+/** Recibe una ficha pública; delega al carrito local sin modificar el inventario. */
 @Component({
   selector: 'app-product-card',
-  imports: [RouterLink, CurrencyPipe],
+  imports: [RouterLink, CurrencyPipe, AddToCartComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<article class="product-card">
     <a
@@ -35,6 +36,7 @@ import { CatalogProduct } from '@trade-e/contracts';
         product().available > 0 ? 'Disponible · ' + product().available + ' unidades' : 'Agotado'
       }}</span
       ><a class="button secondary" [routerLink]="['/productos', product().id]">Ver producto</a>
+      <app-add-to-cart [productId]="product().id" [available]="product().available" />
     </div>
   </article>`,
 })

@@ -19,7 +19,7 @@ erDiagram
   orders ||--o| payments : resuelve
 ```
 
-La relación de una tienda por usuario se limita con unicidad. La regla de que ese usuario sea vendedor la valida la API; una clave foránea simple no verifica un perfil. La creación de pedidos exigirá al menos un subpedido y un artículo por grupo mediante su caso de uso transaccional; las claves foráneas por sí solas no obligan a crear hijos.
+La relación de una tienda por usuario se limita con unicidad. La regla de que ese usuario sea vendedor la valida la API; una clave foránea simple no verifica un perfil. La compra de fase 5 exige al menos un subpedido y un artículo por grupo mediante su caso de uso transaccional; las claves foráneas por sí solas no obligan a crear hijos.
 
 | Tabla        | Responsabilidad y campos relevantes                                                                                                                     |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -42,9 +42,9 @@ La relación de una tienda por usuario se limita con unicidad. La regla de que e
 - La combinación de pedido y tienda evita subpedidos repetidos. La clave por comprador evita reutilizar la idempotencia para crear duplicados.
 - Las claves compuestas de la migración 002 impiden asociar un producto con un subpedido de otra tienda.
 - El pago referencia la combinación de identificador e importe del pedido, por lo que PostgreSQL rechaza un importe distinto.
-- Las modalidades de entrega restringen los datos requeridos, los cargos ficticios y los estados compatibles. La API controlará además cada transición y la propiedad del recurso.
+- Las modalidades de entrega restringen los datos requeridos, los cargos ficticios y los estados compatibles. La API controla la propiedad y la resolución única del pago; las transiciones posteriores de preparación corresponden a la fase 6.
 - Los pedidos guardan copias de datos comerciales; retirar una publicación no borra el historial. Las referencias comerciales usan ON DELETE RESTRICT.
-- No hay triggers ni procedimientos almacenados. Las sumas entre tablas y las transiciones pertenecen a los servicios transaccionales que se implementarán en la fase 5.
+- No hay triggers ni procedimientos almacenados. Las sumas entre tablas, las reservas y las resoluciones pertenecen al repositorio transaccional de compra de la fase 5.
 
 ## Índices
 
@@ -54,9 +54,13 @@ El índice de precio de publicaciones es parcial: solo contiene productos public
 
 Las claves foráneas tienen índices de consulta con su columna inicial cubierta. Los campos redundantes de tienda en claves compuestas refuerzan integridad; no crean un sistema de permisos por sí mismos.
 
+La 004 añade orders_buyer_created_idx (buyer_id, created_at DESC, id DESC) para el historial privado de veinte compras por página. La paginación por desplazamiento puede variar al insertar compras entre consultas; no representa una instantánea del historial completo.
+
 ## Permisos
 
-trade_e_app no es superusuario, no crea bases y no es propietario de las tablas. Puede leer usuarios, tiendas, categorías y productos, y leer, insertar o eliminar sesiones. La migración 003 concede INSERT y UPDATE de las columnas necesarias del catálogo y SELECT/INSERT en media_assets. No concede UPDATE de store_id, id o reserved, ni DELETE de productos o imágenes, ni escrituras de pedidos.
+trade_e_app no es superusuario, no crea bases y no es propietario de las tablas. Puede leer usuarios, tiendas, categorías y productos, y leer, insertar o eliminar sesiones. La 003 concede INSERT y UPDATE de columnas de catálogo y SELECT/INSERT en media_assets. La 004 agrega SELECT/INSERT de pedidos, subpedidos, artículos y pagos, UPDATE de reserved, UPDATE de status/resolved_at de pagos y UPDATE de status de subpedidos. No concede UPDATE de propiedad o identidades, ni DELETE de productos, imágenes o compras. Los contactos y precios históricos no tienen permisos de actualización.
+
+La 005 concede UPDATE únicamente de stores.active porque PostgreSQL exige permiso UPDATE sobre alguna columna para tomar FOR SHARE. La reserva solo bloquea la tienda; ninguna ruta de fase 5 permite cambiar active. La autorización de una futura operación de pausa deberá ser administrativa.
 
 La API fija la tienda desde la sesión y aplica ese propietario en cada lectura o escritura privada. PostgreSQL limita columnas, pero ese permiso de rol no distingue por sí solo a los vendedores: la separación por recurso se comprueba en la API y en sus pruebas.
 
@@ -73,17 +77,23 @@ No hay políticas RLS porque la conexión de base está reservada al servidor. L
 
 Las migraciones existentes no se editan después de aplicarlas. Una diferencia de checksum detiene la tarea para evitar que dos instalaciones interpreten el mismo nombre como estructuras distintas. Se utiliza un bloqueo de transacción para impedir aplicaciones simultáneas.
 
-La migración 001 crea el modelo y sus permisos iniciales; la 002 refuerza la propiedad de los artículos por tienda. La 003 añade revisión de edición, búsqueda unaccent, imágenes y permisos por columna para el catálogo. No existen comandos de borrado, reinicio de datos o eliminación de clúster en las utilidades de estas fases.
+La 001 crea el modelo y sus permisos iniciales; la 002 refuerza la propiedad de artículos por tienda; la 003 añade catálogo e imágenes; la 004 habilita compras e índice de historial; la 005 habilita el bloqueo de tiendas al reservar. No existen comandos de borrado, reinicio de datos o eliminación de clúster en las utilidades de estas fases.
 
 ## Catálogo e imágenes de la fase 4
 
-La condición de UPDATE incluye versión esperada, propietario y stock suficiente para las reservas actuales. Al guardar, version aumenta en uno; los cambios posteriores de inventario comercial también deberán incrementarla. Las columnas de reserva siguen protegidas hasta implementar sus operaciones transaccionales en la fase 5.
+La condición de UPDATE incluye versión esperada, propietario y stock suficiente para las reservas actuales. Al guardar, version aumenta en uno; las reservas y resoluciones de fase 5 también la incrementan, invalidando formularios anteriores. La edición de vendedor nunca acepta reserved, aunque el rol backend necesita escribirlo para comprar.
 
 media_assets conserva bytes raster para el volumen limitado de la demostración. Su índice único por store_id y digest también cubre la clave foránea de tienda. Una imagen sin publicación visible solo se sirve al propietario mediante la API; la tabla no es un almacén público de acceso directo.
 
 Las imágenes cargadas y no guardadas en productos se conservan como borradores. La limpieza y el traslado a almacenamiento de objetos, si el volumen lo requiere, no forman parte de esta versión. No se modifica la integridad histórica de pedidos al retirar una publicación.
 
-## Datos ficticios
+## Transacciones de la fase 5
+
+La creación obtiene un bloqueo asesor por comprador/clave, consulta idempotencia, bloquea tiendas con FOR SHARE y productos con FOR UPDATE en orden UUID, valida todas las condiciones y guarda pedido, subpedidos, artículos, reservas y pago en una conexión. La resolución bloquea el pago propio y después los productos en orden UUID; mueve stock/reserved y cambia estados atómicamente. Los errores revierten la operación completa. El detalle y las reglas están en [fase 5](../docs/fase-5-compra.md).
+
+El historial almacena nombres y precios copiados sin modificarlos por una edición posterior del catálogo. Aprobación disminuye stock y reserved; rechazo/cancelación solo disminuye reserved. Repetir una resolución idéntica conserva fecha y contadores. Las reservas no caducan automáticamente. El estado general se calcula desde pago y estados de subpedidos; no se guarda un estado general redundante.
+
+## Datos ficticios iniciales
 
 Tres tiendas: Andes Studio, Nexo Digital y Mesa Norte. Cuatro categorías y seis productos por tienda, con un producto agotado para comprobar el estado vacío de disponibilidad. Los importes provienen de la selección ficticia de la fase 2 y no son precios de mercado.
 

@@ -1,0 +1,86 @@
+<!-- Carrito sin datos personales. Se conservan controles de retirada incluso si el catálogo deja de responder. -->
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Tu selección</p>
+    <h1 tabindex="-1">Carrito</h1>
+  </div>
+  <a routerLink="/catalogo" class="button secondary">Seguir explorando</a>
+</div>
+<p class="info-note">
+  El carrito no reserva unidades. Los precios y el stock se comprobarán al confirmar. Envío: Bs 15
+  por tienda · Retiro gratuito.
+</p>
+@if (cart.storageWarning()) {
+<p role="status">{{cart.storageWarning()}}</p>
+} @if (!cart.items().length) {
+<section class="empty-state">
+  <h2>Tu carrito está vacío</h2>
+  <p>Descubre accesorios para tu espacio.</p>
+  <a class="button" routerLink="/catalogo">Ver catálogo</a>
+</section>
+} @if (loading()) {
+<p role="status">Actualizando precios y disponibilidad…</p>
+} @if (error()) {
+<p role="alert" class="error-message">{{error()}}</p>
+<button class="button secondary" type="button" (click)="retry()">Reintentar</button> } @if (quote();
+as q) { @for (store of q.stores; track store.storeId) {
+<section class="panel checkout-store">
+  <h2>{{store.name}}</h2>
+  @for (item of store.items; track item.productId) {
+  <div class="cart-line">
+    <div>
+      <a [routerLink]="['/productos',item.productId]">{{item.name}}</a>
+      <p>
+        {{item.priceCents/100 | currency:'BOB':'Bs ':'1.2-2'}} por unidad · {{item.available}}
+        disponibles
+      </p>
+      @if (item.quantity > item.available) {
+      <p class="field-error">Reduce la cantidad o retira este producto.</p>
+      }
+    </div>
+    <label
+      >Cantidad de {{item.name}}<input
+        type="number"
+        min="1"
+        max="99"
+        step="1"
+        [value]="item.quantity"
+        (change)="quantity(item.productId,$event)"
+    /></label>
+    <strong>{{item.priceCents*item.quantity/100 | currency:'BOB':'Bs ':'1.2-2'}}</strong
+    ><button
+      class="button secondary"
+      type="button"
+      (click)="cart.quantity(item.productId,0)"
+      [attr.aria-label]="'Quitar '+item.name"
+    >
+      Quitar
+    </button>
+  </div>
+  }
+</section>
+} @for (id of q.unavailable; track id) {
+<div class="panel cart-line">
+  <p>Un producto de tu carrito ya no está disponible.</p>
+  <button class="button secondary" type="button" (click)="cart.quantity(id,0)">
+    Quitar producto no disponible
+  </button>
+</div>
+}
+<div class="panel checkout-total">
+  <p>Productos <strong>{{q.subtotalCents/100 | currency:'BOB':'Bs ':'1.2-2'}}</strong></p>
+  <p>La entrega se elige por tienda en el siguiente paso.</p>
+  @if (canContinue()) { <a class="button" routerLink="/compra">Elegir entrega</a> } @else {
+  <p class="field-error" role="status">
+    Revisa las unidades y el límite de Bs 10.000.000 antes de continuar.
+  </p>
+  }
+</div>
+} @else if (cart.items().length && !loading()) { @for (item of cart.items(); track item.productId) {
+<div class="panel cart-line">
+  <p>Producto {{item.productId}} · {{item.quantity}} unidades</p>
+  <button class="button secondary" type="button" (click)="cart.quantity(item.productId,0)">
+    Quitar
+  </button>
+</div>
+} }

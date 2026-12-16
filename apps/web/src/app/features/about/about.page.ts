@@ -17,6 +17,11 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
         Si accedes como vendedor, las publicaciones que guardas se conservan. Utiliza datos
         ficticios e imágenes de prueba.
       </p>
+      <p>
+        Como comprador puedes combinar tiendas, elegir entrega y probar un pago aprobado o
+        rechazado. Las compras se conservan en Mis compras. Una compra pendiente reserva unidades
+        hasta que resuelvas o canceles el pago.
+      </p>
       <a class="button" href="/diseno/prototipo.html">Abrir prototipo navegable</a>
     </section>
   `,

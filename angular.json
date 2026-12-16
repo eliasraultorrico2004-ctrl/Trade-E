@@ -33,7 +33,10 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
-          "options": { "proxyConfig": "apps/web/proxy.conf.json" },
+          "options": {
+            "proxyConfig": "apps/web/proxy.conf.json",
+            "prebundle": { "exclude": ["@trade-e/contracts"] }
+          },
           "configurations": {
             "development": { "buildTarget": "web:build:development" },
             "production": { "buildTarget": "web:build:production" }

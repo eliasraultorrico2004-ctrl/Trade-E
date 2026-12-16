@@ -1,9 +1,33 @@
-/** Rutas efectivamente implementadas; las rutas comerciales de la fase 2 se añadirán por funcionalidad. */
+/** Rutas implementadas: catálogo, edición de vendedor y compra con pago ficticio. Las guardas no sustituyen los permisos del servidor. */
 import { Routes } from '@angular/router';
 import { sellerGuard } from './core/seller.guard';
+import { buyerGuard } from './core/buyer.guard';
 
 /** Carga diferida de páginas para mantener independientes sus responsabilidades. */
 export const routes: Routes = [
+  {
+    path: 'carrito',
+    title: 'Carrito · Trade-E',
+    loadComponent: () => import('./features/checkout/cart.page').then((m) => m.CartPage),
+  },
+  {
+    path: 'compra',
+    title: 'Entrega y revisión · Trade-E',
+    canActivate: [buyerGuard],
+    loadComponent: () => import('./features/checkout/checkout.page').then((m) => m.CheckoutPage),
+  },
+  {
+    path: 'compras',
+    title: 'Mis compras · Trade-E',
+    canActivate: [buyerGuard],
+    loadComponent: () => import('./features/checkout/orders.page').then((m) => m.OrdersPage),
+  },
+  {
+    path: 'compras/:orderId',
+    title: 'Detalle de compra · Trade-E',
+    canActivate: [buyerGuard],
+    loadComponent: () => import('./features/checkout/order.page').then((m) => m.OrderPage),
+  },
   {
     path: '',
     title: 'Trade-E · Tu espacio, a tu manera',

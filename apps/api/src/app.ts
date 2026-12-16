@@ -10,6 +10,7 @@ import { AuthService } from './modules/auth/auth.service.js';
 import { registerAuthRoutes, SESSION_COOKIE } from './modules/auth/auth.routes.js';
 import { registerPlatformRoutes } from './modules/platform/platform.routes.js';
 import { registerCatalogRoutes } from './modules/catalog/catalog.routes.js';
+import { registerCheckoutRoutes } from './modules/checkout/checkout.routes.js';
 
 /** Dependencias explícitas para crear servidores aislados en pruebas y cerrar sus recursos. */
 export interface AppDependencies {
@@ -110,6 +111,7 @@ export async function createApp({
   registerAuthRoutes(app, auth, config);
   registerPlatformRoutes(app, pool);
   registerCatalogRoutes(app, pool, auth);
+  registerCheckoutRoutes(app, pool, auth);
   // Estas rutas comprueban la base de permisos sin anticipar los módulos comerciales.
   app.get('/api/seller/context', async (request) => ({
     user: await auth.requireSession(request.cookies[SESSION_COOKIE], ['seller']),

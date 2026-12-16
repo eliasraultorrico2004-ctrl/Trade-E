@@ -2,6 +2,8 @@
 
 Estado: implementada sobre Angular, API y PostgreSQL. El carrito, la reserva de compras y la resolución de pagos corresponden a la fase 5.
 
+Este documento conserva la validación al cierre de fase 4. Las compras incorporadas después se describen en [fase 5](fase-5-compra.md); el estado actual está en el README.
+
 ## Funciones disponibles
 
 | Requisito     | Resultado                                                                                                                                            |

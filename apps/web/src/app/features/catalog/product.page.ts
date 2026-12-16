@@ -7,11 +7,12 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BehaviorSubject, catchError, combineLatest, of, switchMap, tap } from 'rxjs';
 import { CatalogProduct } from '@trade-e/contracts';
 import { CatalogService } from '../../core/catalog.service';
+import { AddToCartComponent } from '../../shared/add-to-cart.component';
 
-/** Presenta precio, disponibilidad, vendedor y entrega de prueba sin introducir acciones de compra aún no implementadas. */
+/** Presenta precio, disponibilidad, vendedor y entrega; añadir al carrito solo modifica la selección local. */
 @Component({
   selector: 'app-product-page',
-  imports: [RouterLink, CurrencyPipe],
+  imports: [RouterLink, CurrencyPipe, AddToCartComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: ` <a routerLink="/catalogo" class="back-link">← Volver al catálogo</a>
     @if (loading()) {
@@ -54,6 +55,7 @@ import { CatalogService } from '../../core/catalog.service';
           <a class="button secondary" [routerLink]="['/tiendas', item.store.id]"
             >Explorar esta tienda</a
           >
+          <app-add-to-cart [productId]="item.id" [available]="item.available" />
         </div>
       </section>
     }`,

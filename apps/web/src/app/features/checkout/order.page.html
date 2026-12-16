@@ -1,0 +1,93 @@
+<!-- Instantáneas históricas sin imágenes privadas: retirar una publicación no modifica el detalle de una compra. -->
+<a class="back-link" routerLink="/compras">← Mis compras</a>
+<h1 tabindex="-1">Detalle de compra</h1>
+@if (loading()) {
+<p role="status">Consultando pedido…</p>
+} @if (error()) {
+<p role="alert" class="error-message">{{error()}}</p>
+<button class="button secondary" type="button" [disabled]="busy()" (click)="retry()">
+  Actualizar estado</button
+><a routerLink="/acceso">Acceder de nuevo</a> } @if (notice()) {
+<p role="status" class="info-note">{{notice()}}</p>
+} @if (order(); as o) {
+<section class="panel checkout-store">
+  <p class="order-reference">Referencia: {{o.id}}</p>
+  <p>{{o.createdAt | date:'dd/MM/yyyy HH:mm'}} · <strong>{{o.status}}</strong></p>
+  <p class="price">{{o.totalCents/100 | currency:'BOB':'Bs ':'1.2-2'}}</p>
+  <p>Un pedido general · {{o.suborders.length}} subpedido(s) · Un pago simulado</p>
+</section>
+@if (o.paymentStatus === 'pending') {
+<section class="panel simulated-payment" aria-labelledby="payment-title">
+  <div>
+    <p class="eyebrow">Solo demostración</p>
+    <h2 id="payment-title">Pago simulado: no se realiza ningún cobro</h2>
+    <p>
+      Este marcador visual no contiene datos bancarios y no se puede pagar. Elige un resultado para
+      probar la compra.
+    </p>
+    <p>
+      Las unidades están reservadas sin caducidad automática. Puedes regresar aquí desde Mis compras
+      o cancelar para liberarlas.
+    </p>
+  </div>
+  <div class="demo-qr" aria-hidden="true">
+    <span>QR<br />DEMO</span>
+  </div>
+  <div class="actions">
+    <button class="button" type="button" (click)="resolve('approved')" [disabled]="busy()">
+      Simular pago aprobado</button
+    ><button
+      class="button secondary"
+      type="button"
+      (click)="resolve('rejected')"
+      [disabled]="busy()"
+    >
+      Simular pago rechazado</button
+    ><button
+      class="button secondary"
+      type="button"
+      (click)="resolve('cancelled')"
+      [disabled]="busy()"
+    >
+      Cancelar compra y liberar unidades
+    </button>
+  </div>
+  @if (busy()) {
+  <p role="status">Resolviendo pago…</p>
+  }
+</section>
+} @else {
+<p class="info-note">
+  {{o.paymentStatus === 'approved' ? 'Pago simulado aprobado. No se realizó ningún cobro real.' :
+  o.paymentStatus === 'rejected' ? 'Pago simulado rechazado. Se liberaron las unidades; puedes
+  iniciar una compra nueva.' : 'Compra cancelada. Se liberaron las unidades reservadas.'}} Resultado
+  definitivo · {{o.resolvedAt | date:'dd/MM/yyyy HH:mm'}}
+</p>
+<a class="button secondary" routerLink="/catalogo">Volver al catálogo</a>
+} @for (sub of o.suborders; track sub.id) {
+<section class="panel checkout-store">
+  <h2>{{sub.storeName}}</h2>
+  <p>{{labels[sub.status]}}</p>
+  @for (item of sub.items; track item.productId) {
+  <div class="summary-line">
+    <p>
+      {{item.quantity}} × {{item.name}}<br /><small
+        >{{item.priceCents/100 | currency:'BOB':'Bs ':'1.2-2'}} por unidad</small
+      >
+    </p>
+    <strong>{{item.totalCents/100 | currency:'BOB':'Bs ':'1.2-2'}}</strong>
+  </div>
+  }
+  <p>Contacto: {{sub.contactName}}</p>
+  @if (sub.delivery === 'ship') {
+  <p>Envío de prueba: {{sub.city}} · {{sub.address}} · {{sub.contactPhone}}</p>
+  } @else {
+  <p>Retiro de prueba: {{sub.pickupPoint}}</p>
+  }
+  <p>Entrega: {{sub.deliveryFeeCents/100 | currency:'BOB':'Bs ':'1.2-2'}}</p>
+  <p class="summary-line">
+    <span>Total de esta tienda</span
+    ><strong>{{sub.totalCents/100 | currency:'BOB':'Bs ':'1.2-2'}}</strong>
+  </p>
+</section>
+} }

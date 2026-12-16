@@ -4,9 +4,9 @@ Demostración de comercio electrónico con múltiples vendedores en Bolivia. Ang
 
 ## Estado actual
 
-Fase 4 implementada: catálogo público con búsqueda y filtros, fichas de producto y tienda, acceso real y panel de vendedor para crear y editar publicaciones, inventario e imagen principal. Los datos se conservan en PostgreSQL.
+Fase 5 implementada: carrito de varias tiendas, entrega por vendedor, revisión, pedidos y subpedidos, reservas de inventario y pago simulado aprobado, rechazado o cancelado. Mis compras permite recuperar pagos pendientes y consultar sus detalles. Se conserva el catálogo y el panel de publicaciones de la fase 4; las compras se guardan en PostgreSQL.
 
-El carrito, la creación de pedidos y los pagos simulados de la aplicación Angular se implementarán en la fase 5. El registro público y las operaciones restantes de cuentas y pedidos corresponden a la fase 6. El prototipo de la fase 2 conserva los recorridos de diseño con estado local independiente.
+Solo el comprador autenticado puede confirmar y resolver sus compras. No hay cobros reales. El carrito no reserva; confirmar reserva todas las líneas hasta resolver o cancelar el pago, sin vencimiento automático. El registro público, la preparación por vendedor y la supervisión administrativa corresponden a la fase 6. El prototipo archivado conserva estado local independiente.
 
 ## Inicio rápido en Windows
 
@@ -25,6 +25,8 @@ La primera orden descarga y verifica Node.js local si falta, instala dependencia
 - Catálogo: http://localhost:4200/catalogo
 - Acceso: http://localhost:4200/acceso
 - Panel de vendedor: http://localhost:4200/vendedor/productos
+- Carrito: http://localhost:4200/carrito
+- Compras propias: http://localhost:4200/compras
 - API: http://127.0.0.1:3000/api/health/live
 - Disponibilidad de PostgreSQL: http://127.0.0.1:3000/api/health/ready
 - Prototipo archivado: http://localhost:4200/diseno/prototipo.html
@@ -77,7 +79,7 @@ Cuentas disponibles en la API: comprador@trade-e.example, admin@trade-e.example 
 
 Repetir la carga conserva las cuentas y sus contraseñas existentes. Cambiar DEMO_PASSWORD después de la primera carga no cambia las derivaciones almacenadas. El formulario Angular de acceso ya utiliza la sesión real; el acceso del prototipo archivado continúa siendo ficticio. Las cuentas vendedor1 a vendedor3 administran exclusivamente su tienda.
 
-Para actualizar una instalación de la fase 3, ejecutar db:start y db:migrate mediante el mismo ejecutor antes de dev. No se editan migraciones ya aplicadas. La migración 003 habilita el catálogo y sus imágenes.
+Para actualizar una instalación anterior, ejecutar db:start y db:migrate mediante el mismo ejecutor antes de dev. No se editan migraciones ya aplicadas. La 003 habilita catálogo e imágenes; la 004 habilita compras y reservas; la 005 permite bloquear tiendas al reservar. Los contratos locales se excluyen de la precompilación de dependencias de desarrollo para evitar exportaciones antiguas en caché.
 
 ## Estructura del repositorio
 
@@ -106,7 +108,7 @@ node scripts/trade-e.mjs format:check
 node scripts/trade-e.mjs db:check
 ```
 
-Las pruebas requieren la base aislada iniciada, migrada y cargada. Las suites se ejecutan por archivo en serie. El catálogo utiliza cuentas, tiendas y publicaciones temporales propias y las elimina después; las pruebas de la base revierten sus modificaciones y limpian solo sus sesiones. No ejecutarlas contra una base de producción.
+Las pruebas requieren la base aislada iniciada, migrada y cargada. Las suites se ejecutan por archivo en serie. Catálogo y compra utilizan cuentas, tiendas, productos y pedidos temporales propios y los eliminan después; las pruebas de la base revierten sus modificaciones y limpian solo sus sesiones. No ejecutarlas contra una base de producción.
 
 También existen db:migrate, db:seed y build:contracts. Las migraciones ya aplicadas no se editan; se añaden nuevos archivos. Los contratos deben recompilarse si se modifican durante una sesión de desarrollo.
 
@@ -116,14 +118,14 @@ En VS Code, Ejecutar tarea ofrece desarrollar, compilar, pruebas e iniciar Postg
 
 - Compilación de contratos, API y Angular de producción correcta.
 - Análisis estático y comprobación estricta de tipos correctos.
-- Veintiocho pruebas correctas: integración de sesiones, catálogo, imágenes, revisiones e inventario, y conversión monetaria del formulario.
+- Cuarenta y seis pruebas correctas: sesiones, catálogo, imágenes, conversión monetaria, carrito, pedidos, permisos, idempotencia, reservas concurrentes, reversión de una escritura fallida y pagos.
 - Migraciones, carga y comprobación de rol limitado correctas: 5 usuarios, 3 tiendas, 4 categorías y 18 productos.
 - Comunicación HTTP mediante Angular y su proxy correcta; base disponible y prototipo accesible.
-- Revisión en navegador de búsqueda, fichas, acceso, alta, edición, imagen PNG, retirada, republicación y cierre de sesión.
-- Vistas revisadas a 320 y 768 px sin desbordamiento horizontal. Sin errores de consola en los recorridos comprobados.
-- Auditoría npm sin avisos en la fase 3; la fase 4 no añade dependencias.
+- Revisión en navegador de carrito, recarga, acceso con retorno a entrega, compra con envío y retiro, aprobación, rechazo, cancelación e historial tras cerrar sesión.
+- Carrito, entrega, resumen, pago e historial revisados a 320 px sin desbordamiento horizontal; historial revisado también a 768 px. Sesión final de navegador sin errores de consola.
+- Auditoría npm sin avisos en la fase 3; las fases 4 y 5 no añaden dependencias. No se repitió una auditoría de dependencias en esta fase.
 
-Las pruebas todavía no cubren la compra Angular completa ni la concurrencia de reservas de compra. La comprobación adaptable utiliza tamaños de navegador, no dispositivos físicos. El detalle y sus límites están en la documentación de la fase 4.
+Las pruebas de concurrencia comprueban escenarios concretos con PostgreSQL local, sin constituir una prueba de carga. La revisión adaptable utiliza tamaños de navegador, no dispositivos físicos. No hay pasarela bancaria ni logística real. El alcance y las limitaciones están en la documentación de la fase 5.
 
 ## Documentación y convenciones
 
@@ -131,10 +133,11 @@ Las pruebas todavía no cubren la compra Angular completa ni la concurrencia de 
 - [Fase 2: diseño](docs/fase-2-diseno.md) y [prototipo navegable](docs/diseno/prototipo.html).
 - [Fase 3: arquitectura](docs/fase-3-arquitectura.md).
 - [Fase 4: catálogo y publicaciones](docs/fase-4-catalogo.md).
+- [Fase 5: carrito, compra y pago simulado](docs/fase-5-compra.md).
 - [API HTTP](docs/api.md).
 - [Modelo de datos y migraciones](database/README.md).
 - [Estándares de desarrollo en español](docs/estandares-desarrollo.md) e [instrucciones del repositorio](AGENTS.md).
 
 Documentar propósito, contratos, reglas y decisiones junto con cada cambio. Mantener responsabilidades separadas y no incluir secretos en código, comentarios o ejemplos. Las comprobaciones deben comunicar su alcance y sus límites.
 
-El siguiente trabajo es la fase 5: carrito, entregas por tienda, pedidos y pagos simulados.
+El siguiente trabajo es la fase 6: registro de compradores, preparación por vendedor y supervisión administrativa.
